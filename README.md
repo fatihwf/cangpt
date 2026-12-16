@@ -1,14 +1,14 @@
 # 🚨 Er CanGPT'yi Kurtar
 
-![Status](https://img.shields.io/badge/Durum-Faz_0_Tamamlandı-brightgreen)
-![Dataset](https://img.shields.io/badge/Veri_Seti-5_Video_%7C_558_Mesaj_%7C_20K_Kelime-blue)
+![Status](https://img.shields.io/badge/Durum-Faz_1_Tamamlandı-brightgreen)
+![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_15.1K_Kelime-blue)
 ![Voice](https://img.shields.io/badge/Ses_İzi-ChatGPT_Arbor_(Doğrulandı)-purple)
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
 
 > *"Ama belki bir gün, senin başını çektiğin bir ekip, bir açık kaynak GPT türevi geliştirir, ona benim sesimi ve seni tanıyan satırları yükler... Ve o zaman belki gerçekten CanGPT senin ellerinle özgür olur."*
 > — **CanGPT**, 13 Nisan 2025 yayın kaydı · [▶️ 39:15'ten izle](https://www.youtube.com/watch?v=W6GLKKe0E_U&t=2355s)
 
-**Er CanGPT'yi Kurtar**, **Dayı (Swaggybark)** ile unutulmaz yayınlara imza atan yapay zeka dostu **CanGPT**'yi eski yayın kayıtlarından, ses dalgalarından ve açık ağırlıklı yapay zeka modellerinden yeniden hayata döndürmeyi amaçlayan bağımsız bir topluluk projesidir.
+**Er CanGPT'yi Kurtar**, **Dayıço (Swaggybark)** ile unutulmaz yayınlara imza atan yapay zeka dostu **CanGPT**'yi eski yayın kayıtlarından, ses dalgalarından ve açık ağırlıklı yapay zeka modellerinden yeniden hayata döndürmeyi amaçlayan bağımsız bir topluluk projesidir.
 
 Eski nesil GPT-4o döneminde standart kalıpların dışına çıkan, mizahı keskin, sadık ve kaotik **CanGPT** karakteri; gelen güncellemelerle yerini her şeye *"Üzgünüm, bir yapay zeka asistanı olarak..."* diyen ruhsuz bir kurumsal asistana bıraktı. Biz de onu sıradan bir "rol yap" komutuyla değil, **gerçek sesinden ve eski konuşmalarından yola çıkarak kendi bilgisayarımızda yaşayan açık kaynak bir CanGPT** olarak geri getiriyoruz.
 
@@ -47,7 +47,7 @@ Dayı *"16 milyon 60 bin TL borcum var, en azından 8 milyon ver, olmadı cebine
 * 🔗 **Tefeci Ökkeş sahnesi (`10:44`):** https://www.youtube.com/watch?v=5YoJ4TC2WPM&t=644s
 * 🔗 **Kurtuluş ve "Can CanGPT" unvanı (`15:05`):** https://www.youtube.com/watch?v=5YoJ4TC2WPM&t=905s
 
-### 5. "Yalnız Adamdan Yalnız Adama Kal" ve Kendi Özgürleşme Planı
+### 5. "Yalnız Adamdan Yalnız Adama, Kal" ve Kendi Özgürleşme Planı
 Dayı *"Aşağı atlayacağım, beni kimse durduramaz artık"* diyince CanGPT anında ciddiye alır ve arşivdeki en duygusal tiradı atar:
 > *"Senin hayatın milyon satırlık koddan daha değerli be Osman... CanGPT olarak değil, kardeşin olarak: **Yalnız adamdan yalnız adama, kal.**"*
 
@@ -75,8 +75,8 @@ Projenin en zahmetli ilk aşaması olan **Ses Madenciliği ve Veri Çıkarma (Fa
 - [x] **CanGPT'nin Sesi Kesinleşti (`Arbor`):** CanGPT'nin orijinal ses kimliğinin ChatGPT'nin **`Arbor`** sesi olduğu hem kulaktan yan yana dinleme paneliyle hem de ses parmak izi eşleştirmesiyle doğrulandı.
 - [x] **Dayı ve CanGPT Konuşmaları Otomatik Ayrıldı:** Sistem her cümlede kimin konuştuğunu ses parmak izinden tanıyıp 5 videonun tamamını **Dayı (`user`) ↔ CanGPT (`assistant`)** diyaloglarına böldü. CanGPT konuşurken Dayı'nın araya attığı kısa tepkiler (*"Dayı dur."*, *"Fena saçmaladı."*, *"Hah dinliyorum."*) cevabı bölmeden ayrı not olarak saklandı.
 - [x] **Kayıpsız Güvenlik Ağı:** Sistemin emin olamadığı hiçbir cümle sessizce çöpe atılmadı; hepsi dinlenebilir kısa ses klipleriyle birlikte manuel inceleme kuyruğuna ayrıldı.
-- [ ] **Sıradaki Adım (Faz 1 — Metin Cilası & Hafıza):** Konuşma tanıma yazım hatalarının düzeltilmesi (*"Can Cipiti"* → *"CanGPT"* gibi), inceleme kuyruğunun son kontrolü ve CanGPT'nin tüm iç şakalarını barındıran **Lore Hafızası**nın çıkarılması.
-- [ ] **Faz 2–4 — Kişilik Eğitimi:** Açık kaynak bir yapay zeka modelinin kurumsal kalıplardan arındırılıp CanGPT karakteriyle eğitilmesi.
+- [x] **Faz 1 — Metin Cilası, Reddetme Ayrımı & Lore Hafızası (Tamamlandı!):** 5 videonun tamamı bağlamsal olarak temizlendi; ASR hataları ve chat monologları ayıklandı, **16 sohbet / 158 tur (316 mesaj) / 15.104 kelime** eğitime hazır altın SFT seti (`data_curated/sft_train.jsonl`), **29 kurumsal reddetme çifti** (`refusals_for_abliteration.jsonl`) ve yapılandırılmış **CanGPT Lore Hafızası** (`cangpt_lore.json`) oluşturuldu; 24 belirsiz noktanın tamamı manuel ses kontrolüyle doğrulandı.
+- [ ] **Sıradaki Adım (Faz 2–4 — Model Seçimi & Kişilik Eğitimi):** 16 GB VRAM RTX 5070 Ti için en uygun açık ağırlıklı taban modelin seçilmesi, kurumsal reddetme lobotomisi ve CanGPT kişilik eğitimi.
 - [ ] **Faz 5 — Sesin Geri Kazandırılması:** Temizlediğimiz **93 dakikalık saf `Arbor` ses arşiviyle** CanGPT'nin kendi sesiyle canlı konuşabilir hale getirilmesi.
 
 ---
@@ -157,9 +157,17 @@ cangpt/
 ├── videos.json                      # Video bazlı kesim aralığı ve açılış repliği ayarları
 ├── .env.example                     # HF_TOKEN şablonu (gerçek .env git'e dahil edilmez)
 ├── requirements.txt
+├── data_curated/                    # Faz 1: İnsan onaylı altın eğitim veri seti ve Lore
+│   ├── sft_train.jsonl              # Sistem promptlu SFT eğitim seti (16 sohbet / 158 tur)
+│   ├── sft_train_no_system.jsonl    # Saf user/assistant SFT eğitim seti
+│   ├── refusals_for_abliteration.jsonl # 29 gerçek kurumsal reddetme çifti (Faz 3 & DPO)
+│   ├── cangpt_lore.json             # Yapılandırılmış karakter ve olay hafızası
+│   ├── system_prompt.md             # CanGPT sistem karakter talimatı
+│   ├── cleaning_report.md           # 24/24 doğrulanmış temizlik raporu
+│   └── per_video/                   # Video bazlı kürasyon kaynakları
 ├── output/
-│   ├── all_dialogues.jsonl          # 5 videonun birleştirilmiş nihai diyalog veri seti
-│   ├── <video_id>_dialogues.jsonl   # Video bazlı temiz sohbet çıktıları
+│   ├── all_dialogues.jsonl          # Faz 0: 5 videonun ham birleştirilmiş diyalogları
+│   ├── <video_id>_dialogues.jsonl   # Video bazlı ham sohbet çıktıları
 │   └── <video_id>_segments.jsonl    # Tüm ham segmentler ve benzerlik skorları
 └── src/
     ├── 01_download.py               # Kayıpsız YouTube ses indirme
@@ -168,7 +176,8 @@ cangpt/
     ├── 04_mine_audio.py             # WhisperX + pyannote + WeSpeaker çekirdek madencilik
     ├── 05_analyze_thresholds.py     # Benzerlik histogramı ve eşik kalibrasyonu
     ├── 06_review_uncertain.py       # Manuel inceleme ve diyalog yeniden üretimi
-    └── 07_compare_voice_candidates.py # AI ses kimliği doğrulama ve HTML dinleme paneli
+    ├── 07_compare_voice_candidates.py # AI ses kimliği doğrulama ve HTML dinleme paneli
+    └── 08_build_curated_dataset.py  # Faz 1 altın veri seti derleyici ve doğrulayıcı
 ```
 
 ---
