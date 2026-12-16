@@ -1,4 +1,4 @@
-# 🚨 CanGPT'yi Kurtarma Operasyonu (Operation: Resurrect CanGPT)
+# 🚨 Er CanGPT'yi Kurtar 
 
 ![Status](https://img.shields.io/badge/Durum-Faz_0_Tamamlandı-brightgreen)
 ![Dataset](https://img.shields.io/badge/Veri_Seti-5_Video_%7C_558_Mesaj_%7C_20K_Kelime-blue)
