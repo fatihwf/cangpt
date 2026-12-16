@@ -1,0 +1,15 @@
+# CanGPT Ses Madenciliği & Konuşmacı Ayrıştırma Hattı (Faz 0)
+# NOT: RTX 5070 Ti (Blackwell / sm_120) için PyTorch CUDA 12.8+ gereklidir.
+# Mevcut sanal ortamınızda torch+cu128 / torchaudio+cu128 zaten yüklü ise,
+# kurulumda torch/torchaudio/torchvision sürümleri korunmalıdır.
+
+yt-dlp>=2024.12.0
+demucs>=4.0.1
+whisperx>=3.3.0
+pyannote.audio>=3.3.0
+faster-whisper>=1.1.0
+soundfile>=0.12.1
+python-dotenv>=1.0.1
+tqdm>=4.66.0
+numpy>=1.26.0
+scipy>=1.11.0

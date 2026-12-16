@@ -1,0 +1,60 @@
+{
+  "pilot_video_id": "25a5sOCzMz0",
+  "videos": [
+    {
+      "video_id": "25a5sOCzMz0",
+      "url": "https://www.youtube.com/watch?v=25a5sOCzMz0",
+      "date": null,
+      "start": null,
+      "end": null,
+      "is_pilot": true,
+      "prepend_messages": [],
+      "notes": "Pilot video (ilk 10 dk ile eşik kalibrasyonu, sonrasında tam işlem)"
+    },
+    {
+      "video_id": "W6GLKKe0E_U",
+      "url": "https://www.youtube.com/watch?v=W6GLKKe0E_U",
+      "date": "2025-04-13",
+      "start": "00:01:38",
+      "end": null,
+      "is_pilot": false,
+      "prepend_messages": [
+        {
+          "role": "user",
+          "content": "Aşağı atlayacağım, beni kimse durduramaz artık."
+        }
+      ],
+      "notes": "01:38'den sona kadar alınacak; başlangıca yayıncı (user) açılış repliği eklenecek"
+    },
+    {
+      "video_id": "G_mVmi7ryV0",
+      "url": "https://www.youtube.com/watch?v=G_mVmi7ryV0",
+      "date": "2025-07-23",
+      "start": "00:01:50",
+      "end": "00:11:00",
+      "is_pilot": false,
+      "prepend_messages": [],
+      "notes": "Sadece 01:50 - 11:00 arası alınacak"
+    },
+    {
+      "video_id": "_R-wb0OkiOE",
+      "url": "https://www.youtube.com/watch?v=_R-wb0OkiOE",
+      "date": "2024-10-31",
+      "start": null,
+      "end": null,
+      "is_pilot": false,
+      "prepend_messages": [],
+      "notes": "Baştan sona"
+    },
+    {
+      "video_id": "5YoJ4TC2WPM",
+      "url": "https://www.youtube.com/watch?v=5YoJ4TC2WPM",
+      "date": "2024-11-20",
+      "start": null,
+      "end": null,
+      "is_pilot": false,
+      "prepend_messages": [],
+      "notes": "Baştan sona"
+    }
+  ]
+}

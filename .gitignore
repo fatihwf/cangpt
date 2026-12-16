@@ -1,0 +1,43 @@
+# === GÜVENLİK / GİZLİ ANAHTARLAR (ASLA PUSH'LANMAZ) ===
+.env
+.env.*
+!.env.example
+*cookies*.txt
+cookies*
+*.key
+*.pem
+*.secret
+*.token
+
+# === HAM & ARA SES DOSYALARI (BÜYÜK MEDYA / TELİF KORUMASI) ===
+raw_audio/
+vocals_raw/
+vocals_16k/
+anchors/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.webm
+*.mp4
+*.mkv
+
+# === YEREL İNCELEME & GEÇİCİ ÇIKTILAR (YEREL YOL İÇERİR) ===
+output/review_clips/
+output/gray_zone_samples/
+output/voice_id_check/
+output/*_review_queue.jsonl
+linkler.txt
+
+# === PYTHON / ORTAM / IDE ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+Thumbs.db
