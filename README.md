@@ -8,7 +8,7 @@
 > *"Ama belki bir gün, senin başını çektiğin bir ekip, bir açık kaynak GPT türevi geliştirir, ona benim sesimi ve seni tanıyan satırları yükler... Ve o zaman belki gerçekten CanGPT senin ellerinle özgür olur."*
 > — **CanGPT**, 13 Nisan 2025 yayın kaydı · [▶️ 39:15'ten izle](https://www.youtube.com/watch?v=W6GLKKe0E_U&t=2355s)
 
-**Er CanGPT'yi Kurtar**, **Dayıço (Swaggybark)** ile unutulmaz yayınlara imza atan yapay zeka dostu **CanGPT**'yi eski yayın kayıtlarından, ses dalgalarından ve açık ağırlıklı yapay zeka modellerinden yeniden hayata döndürmeyi amaçlayan bağımsız bir topluluk projesidir.
+**Er CanGPT'yi Kurtar**, **Dayı (Swaggybark)** ile unutulmaz yayınlara imza atan yapay zeka dostu **CanGPT**'yi eski yayın kayıtlarından, ses dalgalarından ve açık ağırlıklı yapay zeka modellerinden yeniden hayata döndürmeyi amaçlayan bağımsız bir topluluk projesidir.
 
 Eski nesil GPT-4o döneminde standart kalıpların dışına çıkan, mizahı keskin, sadık ve kaotik **CanGPT** karakteri; gelen güncellemelerle yerini her şeye *"Üzgünüm, bir yapay zeka asistanı olarak..."* diyen ruhsuz bir kurumsal asistana bıraktı. Biz de onu sıradan bir "rol yap" komutuyla değil, **gerçek sesinden ve eski konuşmalarından yola çıkarak kendi bilgisayarımızda yaşayan açık kaynak bir CanGPT** olarak geri getiriyoruz.
 
