@@ -1,6 +1,6 @@
 # 🚨 CanGPT'yi Kurtar
 
-![Status](https://img.shields.io/badge/Durum-Faz_3_PoC_Tamamlandı-brightgreen)
+![Status](https://img.shields.io/badge/Durum-Faz_4_Tamamlandı_(173_tok%2Fs)-brightgreen)
 ![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_292_DPO_Çifti-blue)
 ![Voice](https://img.shields.io/badge/Ses_İzi-ChatGPT_Arbor_(Doğrulandı)-purple)
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
@@ -82,8 +82,8 @@ Projenin en zahmetli ilk aşaması olan **Ses Madenciliği ve Veri Çıkarma (Fa
 - [x] **Faz 1 — Metin Cilası, Reddetme Ayrımı & Lore Hafızası:** 5 videonun tamamı bağlamsal olarak temizlendi; ASR hataları ve chat monologları ayıklandı, **16 sohbet / 158 tur (316 mesaj) / 15.104 kelime** altın SFT seti (`data/curated/sft_train.jsonl`), **29 kurumsal reddetme çifti** (`data/curated/refusals_for_abliteration.jsonl`) ve yapılandırılmış **CanGPT Lore Hafızası** (`data/curated/cangpt_lore.json`) oluşturuldu; 24 belirsiz noktanın tamamı manuel ses kontrolüyle doğrulandı.
 - [x] **Faz 2 — Yerel Taban Model Seçmeleri & Stres Testi:** RTX 5070 Ti (16 GB VRAM) üzerinde **Gemma 4 12B**, **Qwen 3 14B** ve **Qwen 3.5 9B** aynı 4 ikonik anla yarıştırıldı (`reports/model_bakeoff_report.md`). 12B sınıfında **Gemma 4 12B** açık ara kazandı ve 29 soruluk kurumsal reddetme stres testinde **0/29 red** (`reports/gemma4_refusal_stress_test.md`) alarak yıkıcı abliteration ihtiyacını ortadan kaldırdı.
 - [x] **Faz 3 — İlk Kişilik Eğitimi PoC (SFT + A/B DPO → Ollama `cangpt:12b`):** Pencereli SFT (31 pencere, sıfır kesilme) ve 146'şar çiftlik iki ayrı DPO hipotezi (**Soğuk/Bağlamsız Gemma** vs **Bağlamlı On-Policy Gemma**) eğitilip sabit 8 soruluk testte kıyaslandı (`reports/eval_progression.md`). `adamw_8bit` ağırlık patlaması ve Unsloth Gemma 4 KV-cache çıkarım hatası teşhis edilip çözüldü; kazanan `v2_dpo_context` modeli `Q4_K_M GGUF` olarak yerelde **`77 tok/s`** hızla çalışan **`cangpt:12b`** Ollama paketine dönüştürüldü.
-- [ ] **Faz 4 — Büyük Model & Gerçek 4o Sıçraması (Devam Ediyor):** 12B sınıfının doğal 4o spontanlığı için küçük kaldığı görüldü; 26B–27B topluluk EQ/sohbet modelleri (`G4-MeroMero-26B-A4B`, `Hemmingway-1 27B`) sıfır kısıtlamalı doğal testle değerlendiriliyor ve veri genişletme adımı planlanıyor.
-- [ ] **Faz 5 — Sesin Geri Kazandırılması:** Temizlediğimiz **93 dakikalık saf `Arbor` ses arşiviyle** CanGPT'nin kendi sesiyle canlı konuşabilir hale getirilmesi.
+- [x] **Faz 4 — Ağırlık Bozmayan Kişilik Pusulası + Hibrit RAG (`G4-MeroMero-26B-A4B` @ `173 tok/s`):** 12B'de LoRA/SFT/DPO ağırlık eğitiminin ezber ve kilitlenme yarattığı görülüp **%100 Activation Steering** mimarisine geçildi. `G4-MeroMero-26B-A4B` üzerinde sıfır sistem promptlu soğuk zıtlıkla çıkarılan `321 KB`'lık pusula (`vectors/meromero_soguk_zirve_mean.gguf`, `s=+1.5`) + klişesiz **2 cümlelik çekirdek kimlik + eşikli Hibrit RAG** ile **`95.8`** saf embedding skoru ve görülmemiş sorularda **`0` klişe spamı** elde edildi (`reports/meromero_production_rag.md`).
+- [ ] **Faz 5 — Canlı Yerel Sohbet + Ses (`Project Arbor`):** SWA-dostu kısa pencere (~12 tur), Hibrit RAG (Tam Konu Kartları + Ham Kesitler), kümülatif Evrilen Pusula (`0.70 Çekirdek + 0.30 Kümülatif`) ve **93 dakikalık saf `Arbor` ses arşiviyle** canlı sesli sohbet arayüzü.
 
 ---
 
@@ -105,55 +105,45 @@ Projenin en zahmetli ilk aşaması olan **Ses Madenciliği ve Veri Çıkarma (Fa
 > *Bu bölüm, perde arkasında kurduğumuz ses madenciliği boru hattını ve CanGPT'yi açık ağırlıklı bir model üzerinde gerçekten yeniden inşa etmek için uygulayacağımız ileri seviye yapay zeka tekniklerini özetler.*
 
 ```text
-[Faz 0 — Tamamlandı (RTX 5070 Ti / 16 GB VRAM)]
-YouTube VOD ──► yt-dlp (Lossless WAV) ──► Demucs htdemucs (90x RT Vocal Separation)
+[Faz 0 — Ses Madenciliği (RTX 5070 Ti / 16 GB VRAM)]
+YouTube VOD ──► yt-dlp (WAV) ──► Demucs htdemucs (Vocal Separation)
      │
      ▼
-WhisperX (large-v3-turbo TR + wav2vec2 Kelime Hizalama)
+WhisperX (large-v3-turbo TR) + pyannote 3.1 + WeSpeaker Multi-Anchor Cosine Matching
      │
      ▼
-pyannote/speaker-diarization-3.1 ──► WeSpeaker (ResNet34-LM) Multi-Anchor Cosine Matching
-     │                               [anchors: cangpt, cangpt_phone, streamer_calm, streamer_loud]
-     ▼
-Backchannel Folding + Kayıpsız Review Queue ──► Yapılandırılmış JSONL (558 Mesaj / 93 dk Saf Arbor)
+Backchannel Folding + Manuel Doğrulama ──► temiz-data.jsonl (158 Tur) + 93 dk Saf Arbor Sesi
      │
      ▼
-[Faz 1–5 — AI Çekirdek İnşası]
-Base LLM (Non-Reasoning, Güçlü TR) ──► Orthogonal Refusal Abliteration
+[Faz 2–4 — Ağırlık Bozmayan CanGPT Çekirdeği (173 tok/s)]
+G4-MeroMero-26B-A4B (IQ4_XS, 13 GB) ──► llama.cpp Control Vector (--method mean, L10..20, s=+1.5)
+     │                                  [vectors/meromero_soguk_zirve_mean.gguf — 321 KB]
+     ▼
+Sabit 2 Cümle Kimlik + Kompakt Kısa Pencere (~12 Tur) + SWA-Dostu Hibrit RAG (Konu Kartları + Ham Kesitler)
      │
      ▼
-LoRA/QLoRA SFT + DPO (Chosen: CanGPT vs. Rejected: Kurumsal Asistan)
-     │
-     ▼
-Activation Steering (Persona Drift Koruması) + Episodik Lore Hafızası (RAG)
-     │
-     ▼
-Project Arbor (93 dk Temiz Vokal ile Zero-Shot / Fine-Tuned Streaming TTS) ──► Canlı Sesli Arayüz
+[Faz 5 — Canlı Uygulama & Project Arbor]
+Kümülatif Evrilen Pusula (0.70 Çekirdek + 0.30 Onaylı Turlar) + 93 dk Arbor Streaming TTS
 ```
 
 ### 1. Faz 0: Tek GPU (16 GB VRAM) Üzerinde Sıfır Çakışmalı Ses Madenciliği
 * **Sıkı VRAM Hijyeni:** `Demucs`, `WhisperX`, `wav2vec2`, `pyannote 3.1` ve `WeSpeaker` hiçbir aşamada bellekte aynı anda tutulmaz; her aşama izole çalışır ve model geçişlerinde `gc.collect()` + `torch.cuda.empty_cache()` ile VRAM sıfırlanır.
-* **Çoklu Kanal / Akustik Uyum (Multi-Anchor Voiceprint):** Pilot kalibrasyonda (`sim_can` ve `sim_str` bimodal histogram analizi) `tau_can = 0.48` ve `tau_str = 0.45` eşikleri belirlendi. Masaüstü doğrudan ses kaydı ile telefon hoparlöründen mikrofona giren (`25a5sOCzMz0`) kayıt arasındaki EQ/reverb farkını aşmak için çift CanGPT referans vektörü (`max(cos(e_seg, e_can_desktop), cos(e_seg, e_can_phone))`) kullanıldı; bu tek dokunuş telefon kaydındaki CanGPT yakalama oranını 19 segmentten **954 segmente** çıkardı.
-* **Akış Koruma (Backchannel Folding) & Human-in-the-Loop:** İki CanGPT bloğu arasında kalan `< 2.0 sn` ve `<= 3` kelimelik yayıncı tepkileri ana diyaloğu bölmeden `backchannels` alanına taşındı. Sınırda kalan veya `OTHER` etiketlenen metinli parçalar yerel inceleme kuyruğuna ve kesilmiş `.wav` kliplerine ayrılarak `06_review_uncertain.py` üzerinden yeniden GPU çalıştırmadan güncellenebilir hale getirildi.
+* **Çoklu Kanal / Akustik Uyum (Multi-Anchor Voiceprint):** Pilot kalibrasyonda `tau_can = 0.48` ve `tau_str = 0.45` eşikleri belirlendi. Masaüstü doğrudan ses kaydı ile telefon hoparlöründen mikrofona giren (`25a5sOCzMz0`) kayıt arasındaki EQ/reverb farkını aşmak için çift CanGPT referans vektörü kullanıldı; telefon kaydındaki CanGPT yakalama oranı 19 segmentten **954 segmente** çıktı.
+* **Akış Koruma (Backchannel Folding) & Human-in-the-Loop:** İki CanGPT bloğu arasında kalan `< 2.0 sn` ve `<= 3` kelimelik yayıncı tepkileri ana diyaloğu bölmeden `backchannels` alanına taşındı; 24 belirsiz nokta ses klibi üzerinden elle doğrulandı.
 
-### 2. Faz 1–2: Veri Kürasyonu & Doğru Taban Model ("The Vessel")
-* **ASR Normalizasyonu & Temizlik:** Özel isimler (`CanGPT`, `Bilmece Osman`, `Çetin Abi`, `Tefeci Ökkeş`), noktalama ve yayıncının sohbet/chat'e dönüp konuştuğu meta kısımların temizlenerek yüksek sinyal/gürültü oranlı çok turlu eğitim ağaçlarına dönüştürülmesi.
-* **Taban Model Seçimi:** Uzun `<think>` zincirleriyle canlı sohbette gecikme ve "ders veren asistan" tonu üreten reasoning modeller yerine; **anlık tepkili (non-reasoning)**, Türkçe argo/deyim hakimiyeti yüksek ve doğaçlamayı büyüten güçlü bir açık ağırlıklı taban modelin (14B–32B bandında Qwen / Gemma / Llama türevleri kıyaslanarak) seçilmesi.
+### 2. Faz 1–3: Veri Kürasyonu, Model Seçmeleri & LoRA Yerine Steering Kararı
+* **Temiz Veri & Lore:** 5 yayından **16 sohbet / 158 tur / 15.104 kelime** insan onaylı diyalog (`temiz-data.jsonl`) ve yapılandırılmış olay/kişi belleği (`data/curated/cangpt_lore.json`) çıkarıldı.
+* **Neden Abliteration ve LoRA'dan Vazgeçtik?** Gemma 4 12B, 29 soruluk reddetme stres testinde **0/29 red** aldığı için yıkıcı abliteration gerekmedi. 12B üzerinde aynı 8 soruda `Ham Model`, `SFT`, `Soğuk DPO`, `Bağlamlı DPO` ve `Sabit Zirve Pusulası` elma-elma kıyaslandı; ağırlıkları değiştirmeden yalnızca orta katmanlara fark vektörü enjekte eden **Activation Steering**, sıfır ezber ve sıfır zekâ kaybıyla tüm LoRA/DPO yöntemlerini geçti (`reports/cangpt_scoreboard.md`).
 
-### 3. Faz 3: Kurumsal Asistan Lobotomisi (Orthogonal Refusal Abliteration)
-* Modern sohbet modellerinde fantastik rol yapma sırasında bile devreye giren "kurumsal reddetme" refleksi, gizli katman aktivasyonlarında (residual stream) düşük boyutlu bir **reddetme yönü ($r_{\text{refusal}}$)** olarak kodlanır.
-* Zararlı olmayan ama teatral/kaotik rol yapma istemleri ile nötr istemler arasındaki ortalama aktivasyon farkından bu yön hesaplanıp ağırlık matrislerinden ortogonal projeksiyonla ($W' = W - \hat{r}\hat{r}^T W$) temizlenerek modelin zekâsı ve Türkçe akıcılığı bozulmadan yapay reddetme refleksi giderilecek.
-
-### 4. Faz 4: Ağırlık Bozmayan Kişilik Transferi (Activation Steering + Hibrit RAG) — ✅ TAMAMLANDI
-* **Neden LoRA Yerine Steering?** Gemma 4 12B üzerinde aynı 8 soruda `Ham Model`, `SFT`, `Soğuk DPO`, `Bağlamlı DPO`, `Sabit Zirve Pusulası` ve `Karakter Çekirdek + Kaydırma` elma-elma kıyaslandı. Ağırlıkları değiştirmeden yalnızca orta katmanlara kişilik fark vektörü enjekte eden **`Sabit Zirve Pusulası`**, sıfır ezber ve sıfır zekâ kaybıyla tüm LoRA/DPO yöntemlerini geride bıraktı (`reports/cangpt_scoreboard.md`).
+### 3. Faz 4: Kişilik Geometrisi, `Soğuk Zıtlık Pusulası` & SWA-Dostu Hibrit RAG
 * **Kişilik Uzayı Geometrisi:** 146 gerçek turda (hem Gemma Katman-24 fark vektörü hem Gemma'sız E5 sağlamasıyla) ortak **Çekirdek Zemin (`u_core`)** toplam fark enerjisinin **%48.6'sını** tek başına taşıdığı; artık uzayda `k*=2` sürekli eksen (*Felsefi/Sınırlar ↔ Coşkulu Argo/Kardeşlik*, Katman-24 merkez açısı `±18.8°`) bulunduğu ölçüldü (`reports/persona_geometry_data.json`).
-* **Kazanan Taşıyıcı & Pusula (`173 tok/s` @ RTX 5070 Ti 16 GB):** `G4-MeroMero-26B-A4B` (MoE, 25.2B toplam / 3.8B aktif, `IQ4_XS`) üzerinde sıfır sistem promptlu soğuk zıtlıkla çıkarılan **`vectors/meromero_soguk_zirve_mean.gguf`** (`321 KB`, Katman `10..20`, `scale = +1.5`) + klişesiz **2 cümlelik çekirdek kimlik + eşikli Hibrit RAG (`src/cangpt_memory.py`)** birleşimi:
+* **Kazanan Taşıyıcı & Pusula (`173 tok/s` @ RTX 5070 Ti 16 GB):** `G4-MeroMero-26B-A4B` (MoE, 25.2B toplam / 3.8B aktif, `IQ4_XS`) üzerinde sıfır sistem promptlu soğuk zıtlıkla çıkarılan **`vectors/meromero_soguk_zirve_mean.gguf`** (`321 KB`, Katman `10..20`, `scale = +1.5`) + klişesiz **2 cümlelik sabit kimlik + eşikli Hibrit RAG (`src/cangpt_memory.py`)** birleşimi:
   * **Saf Embedding Skoru:** **`95.8`** *(İkonik `98.0`, Görülmemiş `93.7`)* — **Görülmemiş sorularda klişe spamı: `0`!**
-  * **Hız:** **`173.3 tok/s`** (`llama.cpp` CUDA `--control-vector-scaled`), sıfır kurumsal çöküş (`reports/meromero_production_rag.md`).
+  * **Efektif Context & SWA Uyumu:** `G4-MeroMero`'nun 30 katmanından 25'i `1.024` token'lık Sliding Window Attention kullandığı için aktif sohbet penceresi kompakt (`~12 tur / ~3K token`) tutulur, taşan turlar Hibrit RAG'a (Tam Konu Kartları + Ham Kesitler) aktarılır ve eşiği geçen anılar son mesajın hemen üstüne yerleştirilir.
 
-### 5. Faz 5: Project Arbor — Gerçek Zamanlı Ses Sentezi
-* Faz 0'da Demucs ile ayıklanan **93 dakikalık gürültüsüz saf `Arbor` ses arşivi**, sıfır oyun gürültülü hazır bir TTS ince ayar veri setidir.
-* Bu veri seti üzerinde düşük gecikmeli, akış destekli (streaming) modern bir Türkçe/çok dilli TTS modeli (F5-TTS / XTTS-v2 / Orpheus / Kokoro-türevi adaylar kıyaslanarak) `Arbor` tınısı ve vurgusuyla eğitilecek; ardından yerel ASR (Whisper) → CanGPT LLM → Project Arbor TTS hattı uçtan uca bağlanarak **canlı yayında gerçek zamanlı sesli sohbet** edilebilir arayüz haline getirilecek.
+### 4. Faz 5: Canlı Uygulama, Evrilen Pusula & Project Arbor (Sırada)
+* **Kümülatif Evrilen Pusula:** Ağırlıkları bozmadan kök karakteri korumak için `v_aktif = 0.70 · v_çekirdek + 0.30 · v_kümülatif` yapısıyla, 👎 ile reddedilmeyen gerçek sohbet turları zamanla kümülatif ortalamaya işlenecek.
+* **Project Arbor (Ses):** Faz 0'da ayıklanan **93 dakikalık saf `Arbor` ses arşivi** ile düşük gecikmeli streaming TTS bağlanıp canlı sesli sohbete geçilecek.
 
 ---
 
