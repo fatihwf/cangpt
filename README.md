@@ -1,14 +1,19 @@
 # 🚨 CanGPT'yi Kurtar
 
-![Status](https://img.shields.io/badge/Durum-v1.0_Canlı_Sesli_Uygulama_Hazır-brightgreen)
+![Status](https://img.shields.io/badge/Durum-v1.0.3_Canlı_Sesli_Uygulama_Hazır-brightgreen)
 ![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_64.6_dk_Arbor_LoRA-blue)
 ![Voice](https://img.shields.io/badge/Ses_Motoru-Anka--Arbor_LoRA_Step_500_(24kHz)-purple)
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
 
-> ## ⬇️ CanGPT'yi İndir ve Başlat (Windows — Tek Tık Kutu Uygulama)
-> **[👉 CanGPT-Windows-v1.0.2.zip İndir (~61 MB)](https://github.com/fatihwf/cangpt/releases/latest)**
+> ## 🎬 Canlı Demo Videosu (Sesli Sohbet · 1080p · 4 dk)
+> **[▶️ CanGPT Canlı Demo Videosunu İzle / İndir (`demo.mp4`)](https://github.com/fatihwf/cangpt/releases/download/v1.0.3/demo.mp4)**
 >
-> 1. İndirdiğin **`CanGPT-Windows-v1.0.2.zip`** dosyasını en az `22 GB` boş yeri olan bir klasöre çıkar.
+> *CanGPT'nin yeni diriliş hikayesi açılışı, gerçek zamanlı sohbeti ve Arbor sesiyle yerel bilgisayarda canlı konuşma demosu (`v1.0.3` Release dosyaları arasında).*
+
+> ## ⬇️ CanGPT'yi İndir ve Başlat (Windows — Tek Tık Kutu Uygulama)
+> **[👉 CanGPT-Windows-v1.0.3.zip İndir (~61 MB)](https://github.com/fatihwf/cangpt/releases/latest)**
+>
+> 1. İndirdiğin **`CanGPT-Windows-v1.0.3.zip`** dosyasını en az `22 GB` boş yeri olan bir klasöre çıkar.
 > 2. **`CanGPT.exe`** dosyasına çift tıkla — Python, Ollama veya terminal kurmana gerek yok.
 > 3. İlk açılışta **`Kurulumu Başlat ve CanGPT'yi Uyandır`** tuşuna bas: ana beyin (`G4-MeroMero 26B`), `Anka-Arbor` ses motoru, çevrimdışı mikrofon dinleyici (`Whisper`) ve hafıza (`~18.5 GB`) siyah kurulum ekranında ilerleme çubuğuyla otomatik iner (internet kesilirse kaldığı yerden devam eder).
 > 4. Kurulum bitince tamamen çevrimdışı çalışır; **8 GB, 12 GB ve 16 GB NVIDIA RTX** ekran kartlarını otomatik tanır.
