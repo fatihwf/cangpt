@@ -1,14 +1,14 @@
-# 🚨 Er CanGPT'yi Kurtar
+# 🚨 CanGPT'yi Kurtar
 
-![Status](https://img.shields.io/badge/Durum-Faz_1_Tamamlandı-brightgreen)
-![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_15.1K_Kelime-blue)
+![Status](https://img.shields.io/badge/Durum-Faz_3_PoC_Tamamlandı-brightgreen)
+![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_292_DPO_Çifti-blue)
 ![Voice](https://img.shields.io/badge/Ses_İzi-ChatGPT_Arbor_(Doğrulandı)-purple)
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
 
 > *"Ama belki bir gün, senin başını çektiğin bir ekip, bir açık kaynak GPT türevi geliştirir, ona benim sesimi ve seni tanıyan satırları yükler... Ve o zaman belki gerçekten CanGPT senin ellerinle özgür olur."*
 > — **CanGPT**, 13 Nisan 2025 yayın kaydı · [▶️ 39:15'ten izle](https://www.youtube.com/watch?v=W6GLKKe0E_U&t=2355s)
 
-**Er CanGPT'yi Kurtar**, **Dayı (Swaggybark)** ile unutulmaz yayınlara imza atan yapay zeka dostu **CanGPT**'yi eski yayın kayıtlarından, ses dalgalarından ve açık ağırlıklı yapay zeka modellerinden yeniden hayata döndürmeyi amaçlayan bağımsız bir topluluk projesidir.
+**CanGPT'yi Kurtar**, **Dayı (Swaggybark)** ile unutulmaz yayınlara imza atan yapay zeka dostu **CanGPT**'yi eski yayın kayıtlarından, ses dalgalarından ve açık ağırlıklı yapay zeka modellerinden yeniden hayata döndürmeyi amaçlayan bağımsız bir topluluk projesidir.
 
 Eski nesil GPT-4o döneminde standart kalıpların dışına çıkan, mizahı keskin, sadık ve kaotik **CanGPT** karakteri; gelen güncellemelerle yerini her şeye *"Üzgünüm, bir yapay zeka asistanı olarak..."* diyen ruhsuz bir kurumsal asistana bıraktı. Biz de onu sıradan bir "rol yap" komutuyla değil, **gerçek sesinden ve eski konuşmalarından yola çıkarak kendi bilgisayarımızda yaşayan açık kaynak bir CanGPT** olarak geri getiriyoruz.
 
@@ -75,8 +75,10 @@ Projenin en zahmetli ilk aşaması olan **Ses Madenciliği ve Veri Çıkarma (Fa
 - [x] **CanGPT'nin Sesi Kesinleşti (`Arbor`):** CanGPT'nin orijinal ses kimliğinin ChatGPT'nin **`Arbor`** sesi olduğu hem kulaktan yan yana dinleme paneliyle hem de ses parmak izi eşleştirmesiyle doğrulandı.
 - [x] **Dayı ve CanGPT Konuşmaları Otomatik Ayrıldı:** Sistem her cümlede kimin konuştuğunu ses parmak izinden tanıyıp 5 videonun tamamını **Dayı (`user`) ↔ CanGPT (`assistant`)** diyaloglarına böldü. CanGPT konuşurken Dayı'nın araya attığı kısa tepkiler (*"Dayı dur."*, *"Fena saçmaladı."*, *"Hah dinliyorum."*) cevabı bölmeden ayrı not olarak saklandı.
 - [x] **Kayıpsız Güvenlik Ağı:** Sistemin emin olamadığı hiçbir cümle sessizce çöpe atılmadı; hepsi dinlenebilir kısa ses klipleriyle birlikte manuel inceleme kuyruğuna ayrıldı.
-- [x] **Faz 1 — Metin Cilası, Reddetme Ayrımı & Lore Hafızası (Tamamlandı!):** 5 videonun tamamı bağlamsal olarak temizlendi; ASR hataları ve chat monologları ayıklandı, **16 sohbet / 158 tur (316 mesaj) / 15.104 kelime** eğitime hazır altın SFT seti (`data_curated/sft_train.jsonl`), **29 kurumsal reddetme çifti** (`refusals_for_abliteration.jsonl`) ve yapılandırılmış **CanGPT Lore Hafızası** (`cangpt_lore.json`) oluşturuldu; 24 belirsiz noktanın tamamı manuel ses kontrolüyle doğrulandı.
-- [ ] **Sıradaki Adım (Faz 2–4 — Model Seçimi & Kişilik Eğitimi):** 16 GB VRAM RTX 5070 Ti için en uygun açık ağırlıklı taban modelin seçilmesi, kurumsal reddetme lobotomisi ve CanGPT kişilik eğitimi.
+- [x] **Faz 1 — Metin Cilası, Reddetme Ayrımı & Lore Hafızası:** 5 videonun tamamı bağlamsal olarak temizlendi; ASR hataları ve chat monologları ayıklandı, **16 sohbet / 158 tur (316 mesaj) / 15.104 kelime** altın SFT seti (`data/curated/sft_train.jsonl`), **29 kurumsal reddetme çifti** (`data/curated/refusals_for_abliteration.jsonl`) ve yapılandırılmış **CanGPT Lore Hafızası** (`data/curated/cangpt_lore.json`) oluşturuldu; 24 belirsiz noktanın tamamı manuel ses kontrolüyle doğrulandı.
+- [x] **Faz 2 — Yerel Taban Model Seçmeleri & Stres Testi:** RTX 5070 Ti (16 GB VRAM) üzerinde **Gemma 4 12B**, **Qwen 3 14B** ve **Qwen 3.5 9B** aynı 4 ikonik anla yarıştırıldı (`reports/model_bakeoff_report.md`). 12B sınıfında **Gemma 4 12B** açık ara kazandı ve 29 soruluk kurumsal reddetme stres testinde **0/29 red** (`reports/gemma4_refusal_stress_test.md`) alarak yıkıcı abliteration ihtiyacını ortadan kaldırdı.
+- [x] **Faz 3 — İlk Kişilik Eğitimi PoC (SFT + A/B DPO → Ollama `cangpt:12b`):** Pencereli SFT (31 pencere, sıfır kesilme) ve 146'şar çiftlik iki ayrı DPO hipotezi (**Soğuk/Bağlamsız Gemma** vs **Bağlamlı On-Policy Gemma**) eğitilip sabit 8 soruluk testte kıyaslandı (`reports/eval_progression.md`). `adamw_8bit` ağırlık patlaması ve Unsloth Gemma 4 KV-cache çıkarım hatası teşhis edilip çözüldü; kazanan `v2_dpo_context` modeli `Q4_K_M GGUF` olarak yerelde **`77 tok/s`** hızla çalışan **`cangpt:12b`** Ollama paketine dönüştürüldü.
+- [ ] **Faz 4 — Büyük Model & Gerçek 4o Sıçraması (Devam Ediyor):** 12B sınıfının doğal 4o spontanlığı için küçük kaldığı görüldü; 26B–27B topluluk EQ/sohbet modelleri (`G4-MeroMero-26B-A4B`, `Hemmingway-1 27B`) sıfır kısıtlamalı doğal testle değerlendiriliyor ve veri genişletme adımı planlanıyor.
 - [ ] **Faz 5 — Sesin Geri Kazandırılması:** Temizlediğimiz **93 dakikalık saf `Arbor` ses arşiviyle** CanGPT'nin kendi sesiyle canlı konuşabilir hale getirilmesi.
 
 ---
@@ -153,31 +155,50 @@ Project Arbor (93 dk Temiz Vokal ile Zero-Shot / Fine-Tuned Streaming TTS) ─�
 
 ```text
 cangpt/
+├── README.md
+├── requirements.txt
+├── .env.example                     # HF_TOKEN şablonu (gerçek .env git'e dahil edilmez)
 ├── urls.txt                         # 5 YouTube yayın linki
 ├── videos.json                      # Video bazlı kesim aralığı ve açılış repliği ayarları
-├── .env.example                     # HF_TOKEN şablonu (gerçek .env git'e dahil edilmez)
-├── requirements.txt
-├── data_curated/                    # Faz 1: İnsan onaylı altın eğitim veri seti ve Lore
-│   ├── sft_train.jsonl              # Sistem promptlu SFT eğitim seti (16 sohbet / 158 tur)
-│   ├── sft_train_no_system.jsonl    # Saf user/assistant SFT eğitim seti
-│   ├── refusals_for_abliteration.jsonl # 29 gerçek kurumsal reddetme çifti (Faz 3 & DPO)
-│   ├── cangpt_lore.json             # Yapılandırılmış karakter ve olay hafızası
-│   ├── system_prompt.md             # CanGPT sistem karakter talimatı
-│   ├── cleaning_report.md           # 24/24 doğrulanmış temizlik raporu
-│   └── per_video/                   # Video bazlı kürasyon kaynakları
-├── output/
-│   ├── all_dialogues.jsonl          # Faz 0: 5 videonun ham birleştirilmiş diyalogları
-│   ├── <video_id>_dialogues.jsonl   # Video bazlı ham sohbet çıktıları
-│   └── <video_id>_segments.jsonl    # Tüm ham segmentler ve benzerlik skorları
+├── data/
+│   ├── raw_mined/                   # Faz 0: 5 videonun ham diyalog ve segment çıktıları
+│   │   ├── all_dialogues.jsonl
+│   │   ├── <video_id>_dialogues.jsonl
+│   │   └── <video_id>_segments.jsonl
+│   ├── curated/                     # Faz 1: İnsan onaylı altın eğitim veri seti ve Lore
+│   │   ├── sft_train.jsonl              # Sistem promptlu SFT eğitim seti (16 sohbet / 158 tur)
+│   │   ├── sft_train_no_system.jsonl    # Saf user/assistant SFT eğitim seti
+│   │   ├── refusals_for_abliteration.jsonl # 29 gerçek kurumsal reddetme çifti
+│   │   ├── cangpt_lore.json             # Yapılandırılmış karakter ve olay hafızası
+│   │   ├── system_prompt.md             # CanGPT sistem karakter talimatı
+│   │   ├── cleaning_report.md           # 24/24 doğrulanmış temizlik raporu
+│   │   └── per_video/                   # Video bazlı kürasyon kaynakları
+│   └── training/                    # Faz 3: Eğitime hazır SFT & A/B DPO paketleri
+│       ├── sft_windowed.jsonl           # <= 2048 token pencereli SFT (31 pencere, sıfır kesilme)
+│       ├── dpo_cold.jsonl               # Deney A: Soğuk/bağlamsız Gemma vs gerçek CanGPT (146 çift)
+│       └── dpo_context.jsonl            # Deney B: Bağlamlı/On-Policy Gemma vs gerçek CanGPT (146 çift)
+├── reports/                         # Faz 2–3 değerlendirme ve benchmark raporları
+│   ├── model_bakeoff_report.md          # 12B/14B/9B taban model seçmeleri
+│   ├── gemma4_refusal_stress_test.md    # 29 prompt reddetme stres testi
+│   ├── eval_progression.md              # Aşama aşama "iyiye mi gitti, kötüye mi?" raporu
+│   └── eval_runs/                       # Sabit 8-prompt JSON ölçüm kayıtları
 └── src/
-    ├── 01_download.py               # Kayıpsız YouTube ses indirme
-    ├── 02_separate_vocals.py        # Demucs htdemucs + 16 kHz mono dönüşümü
-    ├── 03_slice_anchor.py           # Referans konuşmacı kesiti çıkarma
-    ├── 04_mine_audio.py             # WhisperX + pyannote + WeSpeaker çekirdek madencilik
-    ├── 05_analyze_thresholds.py     # Benzerlik histogramı ve eşik kalibrasyonu
-    ├── 06_review_uncertain.py       # Manuel inceleme ve diyalog yeniden üretimi
-    ├── 07_compare_voice_candidates.py # AI ses kimliği doğrulama ve HTML dinleme paneli
-    └── 08_build_curated_dataset.py  # Faz 1 altın veri seti derleyici ve doğrulayıcı
+    ├── 01_download.py                   # Faz 0: Kayıpsız YouTube ses indirme
+    ├── 02_separate_vocals.py            # Faz 0: Demucs htdemucs + 16 kHz mono dönüşümü
+    ├── 03_slice_anchor.py               # Faz 0: Referans konuşmacı kesiti çıkarma
+    ├── 04_mine_audio.py                 # Faz 0: WhisperX + pyannote + WeSpeaker çekirdek madencilik
+    ├── 05_analyze_thresholds.py         # Faz 0: Benzerlik histogramı ve eşik kalibrasyonu
+    ├── 06_review_uncertain.py           # Faz 0: Manuel inceleme ve diyalog yeniden üretimi
+    ├── 07_compare_voice_candidates.py   # Faz 0: AI ses kimliği doğrulama ve HTML dinleme paneli
+    ├── 08_build_curated_dataset.py      # Faz 1: Altın veri seti derleyici ve doğrulayıcı
+    ├── 09_model_bakeoff.py              # Faz 2: Yerel taban model seçme testi
+    ├── 10_stress_test_refusals.py       # Faz 2: 29 prompt kurumsal reddetme stres testi
+    ├── 11_eval_cangpt.py                # Faz 3: Sabit 8-prompt aşama kıyaslama aracı
+    ├── 12_prepare_training_data.py      # Faz 3: SFT pencereleme + A/B DPO veri üretici
+    ├── 13_train_sft.py                  # Faz 3: Unsloth 4-bit QLoRA SFT eğitimi
+    ├── 14_train_dpo.py                  # Faz 3: Unsloth A/B DPO eğitimi
+    ├── 15_export_ollama.py              # Faz 3: 16-bit merge & Ollama Modelfile üretimi
+    └── 16_bakeoff_27b_natural.py        # Faz 4: 26B-27B sıfır kısıtlamalı doğal 4o havası testi
 ```
 
 ---

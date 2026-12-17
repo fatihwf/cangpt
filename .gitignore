@@ -24,11 +24,22 @@ anchors/
 *.mkv
 
 # === YEREL İNCELEME & GEÇİCİ ÇIKTILAR (YEREL YOL İÇERİR) ===
-output/review_clips/
-output/gray_zone_samples/
-output/voice_id_check/
-output/*_review_queue.jsonl
+output/
 linkler.txt
+
+# === MODEL AĞIRLIKLARI & EĞİTİM ÇIKTILARI (BÜYÜK BİNARY DOSYALAR) ===
+training_outputs/
+unsloth_compiled_cache/
+models/
+checkpoints/
+llama.cpp/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+data/training/dpo_ollama_cache.jsonl
+data_curated/dpo_ollama_cache.jsonl
 
 # === PYTHON / ORTAM / IDE ===
 __pycache__/

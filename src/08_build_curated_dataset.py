@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CURATED_DIR = PROJECT_ROOT / "data_curated"
+CURATED_DIR = PROJECT_ROOT / "data" / "curated"
 PER_VIDEO_DIR = CURATED_DIR / "per_video"
 SYSTEM_PROMPT_PATH = CURATED_DIR / "system_prompt.md"
 
