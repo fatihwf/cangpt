@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/967826cd-c643-4d7c-88d9-027ce9479e0f
 
 
 > ## ⬇️ CanGPT'yi İndir ve Başlat (Windows — Tek Tık Kutu Uygulama)
-> **[👉 CanGPT-Windows-v1.0.3.zip İndir (~61 MB)](https://github.com/fatihwf/cangpt/releases/latest)**
+> **[👉 CanGPT-Windows-v1.0.3.zip İndir (~61 MB, Toplam ~20GB)](https://github.com/fatihwf/cangpt/releases/latest)**
 >
 > 1. İndirdiğin **`CanGPT-Windows-v1.0.3.zip`** dosyasını en az `22 GB` boş yeri olan bir klasöre çıkar.
 > 2. **`CanGPT.exe`** dosyasına çift tıkla — Python, Ollama veya terminal kurmana gerek yok.
