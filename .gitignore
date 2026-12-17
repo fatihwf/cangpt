@@ -26,6 +26,9 @@ anchors/
 # === YEREL İNCELEME & GEÇİCİ ÇIKTILAR (YEREL YOL İÇERİR) ===
 output/
 linkler.txt
+data/memory/
+data/memory_test/
+vectors/meromero_evrilen_aktif.gguf
 
 # === MODEL AĞIRLIKLARI & EĞİTİM ÇIKTILARI (BÜYÜK BİNARY DOSYALAR) ===
 training_outputs/

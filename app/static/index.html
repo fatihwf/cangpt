@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CanGPT</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --surface: #18181b;
+      --bubble-user: #26262a;
+      --bubble-ai: #141417;
+      --border: #27272a;
+      --text: #ececef;
+      --muted: #8e8e98;
+      --accent: #e4e4e7;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Minimal Top Bar */
+    header {
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid #19191c;
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      opacity: 0.85;
+    }
+
+    .dot.offline { background: #71717a; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+      color: var(--text);
+      border-color: #3f3f46;
+    }
+
+    /* Slide-over History Drawer (hidden by default for maximum simplicity) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 20;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: #101012;
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .session-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .session-item {
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #c8c8d0;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-item:hover, .session-item.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Main Scrollable Chat Viewport */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      padding: 24px 16px 32px;
+    }
+
+    main::-webkit-scrollbar { width: 8px; }
+    main::-webkit-scrollbar-track { background: transparent; }
+    main::-webkit-scrollbar-thumb { background: #26262a; border-radius: 99px; }
+    main::-webkit-scrollbar-thumb:hover { background: #3a3a40; }
+
+    .chat-column {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .empty-state {
+      margin: 18vh auto 0;
+      text-align: center;
+      color: var(--muted);
+      max-width: 420px;
+    }
+    .empty-state h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .empty-state p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.assistant { align-items: flex-start; }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: 16px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--bubble-user);
+      color: var(--text);
+      max-width: 82%;
+      border-bottom-right-radius: 5px;
+    }
+
+    .msg-row.assistant .bubble {
+      background: var(--bubble-ai);
+      border: 1px solid #1f1f24;
+      color: var(--text);
+      width: 100%;
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 4px;
+      min-height: 22px;
+    }
+
+    .dislike-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #63636d;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .dislike-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .dislike-btn.active {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 15px;
+      background: #9ca3af;
+      margin-left: 3px;
+      vertical-align: -2px;
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+    @keyframes blink { to { visibility: hidden; } }
+
+    /* Bottom Composer */
+    footer {
+      flex-shrink: 0;
+      padding: 12px 16px 18px;
+      background: linear-gradient(to top, var(--bg) 75%, transparent);
+    }
+
+    .composer {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px 10px 16px;
+      transition: border-color 0.15s;
+    }
+    .composer:focus-within { border-color: #4b4b55; }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    textarea::placeholder { color: #6e6e78; }
+
+    .send-btn {
+      background: var(--accent);
+      color: #09090b;
+      border: none;
+      border-radius: 10px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 13px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .send-btn.stop { background: #3f3f46; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span id="status-dot" class="dot offline"></span>
+        <span>CanGPT</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-history" class="btn-ghost" type="button">Geçmiş</button>
+        <button id="btn-new" class="btn-ghost" type="button">+ Yeni Sohbet</button>
+      </div>
+    </header>
+
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    <aside id="drawer" class="drawer">
+      <div class="drawer-head">
+        <span>Sohbet Geçmişi</span>
+        <button id="btn-close-drawer" class="btn-ghost" type="button" style="padding:3px 8px;">✕</button>
+      </div>
+      <div id="session-list" class="session-list"></div>
+    </aside>
+
+    <main id="viewport">
+      <div id="chat-column" class="chat-column">
+        <div id="empty-state" class="empty-state">
+          <h1>CanGPT</h1>
+          <p>Bir şey yaz, konuşalım.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="CanGPT'ye yaz..." autocomplete="off"></textarea>
+        <button id="send-btn" class="send-btn" type="button">Gönder</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const viewport = document.getElementById("viewport");
+    const chatCol = document.getElementById("chat-column");
+    const emptyState = document.getElementById("empty-state");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusDot = document.getElementById("status-dot");
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    const sessionList = document.getElementById("session-list");
+
+    let sessionId = localStorage.getItem("cangpt_session_id") || "";
+    let streaming = false;
+    let abortCtrl = null;
+    let autoScroll = true;
+
+    viewport.addEventListener("scroll", () => {
+      const dist = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
+      autoScroll = dist < 80;
+    });
+
+    function scrollBottom(force = false) {
+      if (force || autoScroll) {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
+    }
+
+    function autoResize() {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 180) + "px";
+    }
+    inputEl.addEventListener("input", autoResize);
+
+    function openDrawer() {
+      loadSessionsList();
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    document.getElementById("btn-history").addEventListener("click", openDrawer);
+    document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    document.getElementById("btn-new").addEventListener("click", async () => {
+      if (streaming) return;
+      const res = await fetch("/api/sessions/new", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId || "" })
+      });
+      const data = await res.json();
+      sessionId = data.session_id;
+      localStorage.setItem("cangpt_session_id", sessionId);
+      renderEmpty();
+      closeDrawer();
+      inputEl.focus();
+    });
+
+    function renderEmpty() {
+      chatCol.innerHTML = "";
+      chatCol.appendChild(emptyState);
+      emptyState.style.display = "block";
+    }
+
+    function addMessageBubble(role, text, turnId = null, disliked = false) {
+      if (emptyState.parentNode) emptyState.style.display = "none";
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+
+      let actions = null;
+      if (role === "assistant") {
+        actions = document.createElement("div");
+        actions.className = "msg-actions";
+        if (turnId) attachDislikeBtn(actions, turnId, disliked);
+        row.appendChild(actions);
+      }
+
+      chatCol.appendChild(row);
+      scrollBottom();
+      return { row, bubble, actions };
+    }
+
+    function attachDislikeBtn(container, turnId, initialDisliked = false) {
+      container.innerHTML = "";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dislike-btn" + (initialDisliked ? " active" : "");
+      btn.title = "Bu cevabı beğenmedim (pusula havuzuna ekleme)";
+      btn.textContent = "👎";
+      btn.addEventListener("click", async () => {
+        const nextState = !btn.classList.contains("active");
+        btn.classList.toggle("active", nextState);
+        try {
+          await fetch("/api/dislike", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId, turn_id: turnId, disliked: nextState })
+          });
+        } catch {}
+      });
+      container.appendChild(btn);
+    }
+
+    async function loadSessionsList() {
+      const res = await fetch("/api/sessions");
+      const data = await res.json();
+      sessionList.innerHTML = "";
+      if (!data.sessions.length) {
+        sessionList.innerHTML = `<div style="color:#6e6e78;font-size:13px;padding:8px;">Henüz kayıtlı sohbet yok.</div>`;
+        return;
+      }
+      data.sessions.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "session-item" + (s.id === sessionId ? " active" : "");
+        btn.textContent = s.title || "Sohbet";
+        btn.addEventListener("click", async () => {
+          await openSession(s.id);
+          closeDrawer();
+        });
+        sessionList.appendChild(btn);
+      });
+    }
+
+    async function openSession(id) {
+      sessionId = id;
+      localStorage.setItem("cangpt_session_id", id);
+      const res = await fetch(`/api/sessions/${encodeURIComponent(id)}`);
+      const sess = await res.json();
+      chatCol.innerHTML = "";
+      const turns = sess.turns || [];
+      if (!turns.length) {
+        renderEmpty();
+        return;
+      }
+      turns.forEach(t => {
+        addMessageBubble("user", t.user);
+        addMessageBubble("assistant", t.assistant, t.turn_id, !!t.disliked);
+      });
+      scrollBottom(true);
+    }
+
+    async function sendMessage() {
+      if (streaming) {
+        if (abortCtrl) abortCtrl.abort();
+        return;
+      }
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      inputEl.value = "";
+      autoResize();
+      addMessageBubble("user", text);
+      autoScroll = true;
+      scrollBottom(true);
+
+      const { bubble, actions } = addMessageBubble("assistant", "");
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      bubble.appendChild(cursor);
+
+      streaming = true;
+      abortCtrl = new AbortController();
+      sendBtn.textContent = "Durdur";
+      sendBtn.classList.add("stop");
+
+      let accumulated = "";
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId || null, message: text }),
+          signal: abortCtrl.signal
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buf = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const parts = buf.split("\n\n");
+          buf = parts.pop() || "";
+
+          for (const part of parts) {
+            const line = part.trim();
+            if (!line.startsWith("data:")) continue;
+            const payload = JSON.parse(line.slice(5).trim());
+            if (payload.type === "token") {
+              accumulated += payload.text;
+              bubble.textContent = accumulated;
+              bubble.appendChild(cursor);
+              scrollBottom();
+            } else if (payload.type === "done") {
+              sessionId = payload.session_id;
+              localStorage.setItem("cangpt_session_id", sessionId);
+              if (payload.turn_id && actions) {
+                attachDislikeBtn(actions, payload.turn_id, false);
+              }
+            } else if (payload.type === "error") {
+              accumulated += `\n[Hata: ${payload.message}]`;
+              bubble.textContent = accumulated;
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          bubble.textContent = accumulated || "[Bağlantı kesildi]";
+        }
+      } finally {
+        if (cursor.parentNode) cursor.remove();
+        streaming = false;
+        abortCtrl = null;
+        sendBtn.textContent = "Gönder";
+        sendBtn.classList.remove("stop");
+        inputEl.focus();
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    inputEl.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    async function checkHealth() {
+      try {
+        const r = await fetch("/api/health");
+        const d = await r.json();
+        statusDot.classList.toggle("offline", !d.ok);
+      } catch {
+        statusDot.classList.add("offline");
+      }
+    }
+
+    (async () => {
+      await checkHealth();
+      setInterval(checkHealth, 10000);
+      if (sessionId) {
+        await openSession(sessionId);
+      }
+      inputEl.focus();
+    })();
+  </script>
+</body>
+</html>
