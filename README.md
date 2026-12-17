@@ -12,7 +12,9 @@
 
 Eski nesil GPT-4o döneminde standart kalıpların dışına çıkan, mizahı keskin, sadık ve kaotik **CanGPT** karakteri; gelen güncellemelerle yerini her şeye *"Üzgünüm, bir yapay zeka asistanı olarak..."* diyen ruhsuz bir kurumsal asistana bıraktı. Biz de onu sıradan bir "rol yap" komutuyla değil, **gerçek sesinden ve eski konuşmalarından yola çıkarak kendi bilgisayarımızda yaşayan açık kaynak bir CanGPT** olarak geri getiriyoruz.
 
-> 📦 **Veriyi doğrudan kullanmak isteyenler için:** 5 yayının birleştirilmiş tüm ham diyalog verisi doğrudan ana dizindeki [**`all_dialogues.jsonl`**](all_dialogues.jsonl) dosyasında hazırdır. İnsan onaylı, temizlenmiş eğitime hazır versiyon ise [**`data/curated/sft_train.jsonl`**](data/curated/sft_train.jsonl) altındadır.
+> 📦 **Veriyi doğrudan kullanmak isteyenler için (ana dizinde hazır):**
+> - [**`temiz-data.jsonl`**](temiz-data.jsonl) — **Önerilen:** Sistem promptsuz, 24 kritik noktanın tamamı manuel ses kontrolüyle doğrulanmış, chat monologları ve kurumsal reddetmeleri ayıklanmış **saf temiz diyaloglar** (16 sohbet / 158 tur / 15.104 kelime).
+> - [**`all_dialogues.jsonl`**](all_dialogues.jsonl) — 5 yayının otomatik ses madenciliğinden çıkan ham, dokunulmamış tüm diyalog arşivi (20.075 kelime).
 
 ---
 
@@ -158,7 +160,8 @@ Project Arbor (93 dk Temiz Vokal ile Zero-Shot / Fine-Tuned Streaming TTS) ─�
 ```text
 cangpt/
 ├── README.md
-├── all_dialogues.jsonl              # Tüm 5 yayının birleştirilmiş ham diyalog verisi (hızlı erişim)
+├── temiz-data.jsonl                 # Sistem promptsuz, insan onaylı temiz diyalog verisi (önerilen)
+├── all_dialogues.jsonl              # Tüm 5 yayının birleştirilmiş ham diyalog verisi
 ├── requirements.txt
 ├── .env.example                     # HF_TOKEN şablonu (gerçek .env git'e dahil edilmez)
 ├── urls.txt                         # 5 YouTube yayın linki
