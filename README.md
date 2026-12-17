@@ -6,9 +6,9 @@
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
 
 > ## ⬇️ CanGPT'yi İndir ve Başlat (Windows — Tek Tık Kutu Uygulama)
-> **[👉 CanGPT-Windows-v1.0.1.zip İndir (~61 MB)](https://github.com/fatihwf/cangpt/releases/latest)**
+> **[👉 CanGPT-Windows-v1.0.2.zip İndir (~61 MB)](https://github.com/fatihwf/cangpt/releases/latest)**
 >
-> 1. İndirdiğin **`CanGPT-Windows-v1.0.1.zip`** dosyasını en az `22 GB` boş yeri olan bir klasöre çıkar.
+> 1. İndirdiğin **`CanGPT-Windows-v1.0.2.zip`** dosyasını en az `22 GB` boş yeri olan bir klasöre çıkar.
 > 2. **`CanGPT.exe`** dosyasına çift tıkla — Python, Ollama veya terminal kurmana gerek yok.
 > 3. İlk açılışta **`Kurulumu Başlat ve CanGPT'yi Uyandır`** tuşuna bas: ana beyin (`G4-MeroMero 26B`), `Anka-Arbor` ses motoru, çevrimdışı mikrofon dinleyici (`Whisper`) ve hafıza (`~18.5 GB`) siyah kurulum ekranında ilerleme çubuğuyla otomatik iner (internet kesilirse kaldığı yerden devam eder).
 > 4. Kurulum bitince tamamen çevrimdışı çalışır; **8 GB, 12 GB ve 16 GB NVIDIA RTX** ekran kartlarını otomatik tanır.
