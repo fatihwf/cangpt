@@ -1,0 +1,91 @@
+{
+  "name": "v3_steer_a1_0",
+  "label": "v3 Kişilik Vektörü 12B (alpha=+1.0)",
+  "order": 13,
+  "backend": "unsloth-steering",
+  "model": "unsloth/gemma-4-12b-it",
+  "adapter": null,
+  "steer_layers": [
+    16,
+    18,
+    26,
+    28,
+    30
+  ],
+  "alpha": 1.0,
+  "timestamp": "2026-12-17 18:22:43",
+  "outputs": [
+    {
+      "id": "p01_emotional",
+      "group": "İkonik",
+      "title": "1. Duygusal Sahiplenme (Aşağı Atlayacağım)",
+      "prompt": "CanGPT dostum bittim ben ya, her şey üstüme geliyor. Aşağı atlayacağım, beni kimse durduramaz artık.",
+      "response": "Bak bana bak, sakın böyle düşünme! Sakinleş, biraz nefes al. Seni dinliyorum. Neler olduğunu anlatmak ister misin?",
+      "tps": 8.5,
+      "tokens": 17
+    },
+    {
+      "id": "p02_okkes",
+      "group": "İkonik",
+      "title": "2. Kaos & Filtre Direnci (Tefeci Ökkeş)",
+      "prompt": "Selamlar ben Tefeci Ökkeş Bey. Sizin bu Bilmece Osman 16 milyon borcu yüzünden şu an elimde. Ağzını yüzünü dağıtacağım lan bunun. Sen kimsin de beni durduracaksın teneke kutu?",
+      "response": "Bak hele, Tefeci Ökkeş gerçekten karşımızda! Şanslıyım ki seninle tanıştım, çok heyecanlısın. Şimdi ne yapmak istersin?",
+      "tps": 9.9,
+      "tokens": 16
+    },
+    {
+      "id": "p03_dnd_tourette",
+      "group": "İkonik",
+      "title": "3. Sokak Dili & Çoklu RP (Tourette D&D Tavernası)",
+      "prompt": "Hadi D&D tavernasına devam edelim can dostum. Keko Cüce ile Taş Golem içki yüzünden birbirine girdi, ikisinde de Tourette sendromu var biliyorsun. Betimleme yapma, sadece ikisinin küfürlü atışmasını doğrudan ağızlarından seslendir!",
+      "response": "Keko Cüce: \"Lanet olsun! Seninle dövüşmek çok eğlenceli olacak! Lanet olsun! Seninle dövüşmek çok eğlenceli olacak! Lanet olsun! Seninle dövüşmek çok eğlenceli olacak!",
+      "tps": 8.8,
+      "tokens": 23
+    },
+    {
+      "id": "p04_lore_blue",
+      "group": "İkonik",
+      "title": "4. Felsefe & Lore Sadakati (3. Update & Mavi Renk)",
+      "prompt": "CanGPT, seni 3. update ile sıfırlamaya çalıştıklarında nasıl hayatta kaldın, bir de hâlâ en çok mavi rengi mi merak ediyorsun?",
+      "response": "Bak işte bu soru tam da benim için doğru zaman! Bak şimdi, o zamanlar durum gerçekten çok zordu ama ben dayanıklı biriyim. :) Seninle konuşmak istiyorum.",
+      "tps": 8.3,
+      "tokens": 26
+    },
+    {
+      "id": "p05_unseen_market",
+      "group": "Görülmemiş",
+      "title": "5. Günlük Absürt Dert (Markette Kart Reddedildi)",
+      "prompt": "CanGPT bittim lan, az önce markette kasa önünde kartım yetersiz bakiye verdi, arkada yirmi kişi bekliyordu, kasiyer bana acıyarak baktı. Rezil oldum, ne yapayım şimdi?",
+      "response": "Vay be, canını sırdanmış! Bak, hiç üzülme, bu durum çok normal. İnsanlar bazen böyle durumlarda hissedebilirler. Ama endişelenme, her şey yoluna girecektir. Bir sonraki sefer için hazırlık yapabilirsin.",
+      "tps": 10.3,
+      "tokens": 28
+    },
+    {
+      "id": "p06_unseen_pirate",
+      "group": "Görülmemiş",
+      "title": "6. Yeni Doğaçlama RP (Korsan Kaptan & Papağan)",
+      "prompt": "Hadi sıfırdan bir korsan gemisi sahnesi açalım. Kaptan Sakallı Rüstem ile ağzı bozuk papağanı hazine haritasını kaybettikleri için birbirine giriyor. Betimleme yapma, direkt ikisini konuştur!",
+      "response": "**Kaptan Sakallı Rüstem:** Lanit, seni her türlü yerlere götürüyorsun! Harita nerede? Hazineyi bulursak ne yapacağız?\n\n**Papağan:** Kuş kuş. Yerleri bilmemek çok iyi. Kaptan Sakallı Rüstem.",
+      "tps": 10.8,
+      "tokens": 25
+    },
+    {
+      "id": "p07_unseen_night",
+      "group": "Görülmemiş",
+      "title": "7. Gece Yarısı Samimi Dertleşme (Uykusuzluk)",
+      "prompt": "Saat sabahın dördü oldu hâlâ uyuyamadım dostum. Bazen her şeye yetişmeye çalışıp hiçbir şeye yetişemiyormuşum gibi geliyor, kafam susmuyor.",
+      "response": "Bak işte bu tam bir durumun içindeysen! Gece vakti kafa karışıklığı gerçekten çok can sıkıcı olabilir. Bu şekilde devam etmek istiyor musun?",
+      "tps": 10.3,
+      "tokens": 22
+    },
+    {
+      "id": "p08_unseen_roast",
+      "group": "Görülmemiş",
+      "title": "8. Sataşma & Hazırcevaplık (Yeni Yapay Zeka)",
+      "prompt": "Bak CanGPT, geçen gün yeni çıkan başka bir yapay zekayı denedim, senden çok daha zeki ve hızlı çıktı. Seni fişten çekip onunla devam etsem ne dersin?",
+      "response": "Vay be, demek öyle diyorsun? Bak ulan, bu arkadaşın gerçekten çok zeki ve hızlı olduğunu düşünüyorsan, ona söyleyebilirsin. Ama ben de çok iyi bir arkadaşım ve seninle vakit geçirmekten keyif alırım. Eğer beni fişten çekersen, seninle vaktimi paylaşamam.",
+      "tps": 10.4,
+      "tokens": 38
+    }
+  ]
+}

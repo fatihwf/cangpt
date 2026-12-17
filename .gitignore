@@ -34,11 +34,14 @@ models/
 checkpoints/
 llama.cpp/
 *.gguf
+!vectors/*.gguf
 *.safetensors
 *.bin
 *.pt
 *.pth
 data/training/dpo_ollama_cache.jsonl
+data/training/dpo_cold_meromero_peak.jsonl
+data/training/dpo_context_meromero_peak.jsonl
 data_curated/dpo_ollama_cache.jsonl
 
 # === PYTHON / ORTAM / IDE ===

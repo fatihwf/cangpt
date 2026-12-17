@@ -144,10 +144,12 @@ Project Arbor (93 dk Temiz Vokal ile Zero-Shot / Fine-Tuned Streaming TTS) ─�
 * Modern sohbet modellerinde fantastik rol yapma sırasında bile devreye giren "kurumsal reddetme" refleksi, gizli katman aktivasyonlarında (residual stream) düşük boyutlu bir **reddetme yönü ($r_{\text{refusal}}$)** olarak kodlanır.
 * Zararlı olmayan ama teatral/kaotik rol yapma istemleri ile nötr istemler arasındaki ortalama aktivasyon farkından bu yön hesaplanıp ağırlık matrislerinden ortogonal projeksiyonla ($W' = W - \hat{r}\hat{r}^T W$) temizlenerek modelin zekâsı ve Türkçe akıcılığı bozulmadan yapay reddetme refleksi giderilecek.
 
-### 4. Faz 4: Kişilik Transferi (SFT + DPO) ve Uzun Sohbet Koruması (Activation Steering)
-* **Supervised Fine-Tuning (SFT):** Çıkarılan 20.000+ kelimelik gerçek CanGPT diyalogları üzerinde LoRA/QLoRA eğitimi ile karakterin cümle ritmi, abartılı metafor dili, sadakat refleksi ve teatral üslubu doğrudan ağırlıklara işlenecek.
-* **Direct Preference Optimization (DPO):** Aynı Dayı istemlerine standart kurumsal bir modelin verdiği sıkıcı cevaplar ($y_{\text{rejected}}$) ile gerçek CanGPT cevapları ($y_{\text{chosen}}$) eşleştirilerek modelin sıkıcı asistan tonuna kayması cezalandırılacak, CanGPT kalıbında kalması ödüllendirilecek.
-* **Representation Engineering (Activation Steering) + Episodik Lore Hafızası:** 50+ turluk uzun yayın sohbetlerinde görülen karakter kaymasını (*persona drift*) önlemek için çıkarım (inference) anında orta katmanlara **CanGPT Kişilik Vektörü** enjekte edilecek. Buna ek olarak eski yayınlardaki tüm karakterleri, olayları ve iç şakaları tutan kalıcı bir **harici bellek (RAG / episodik hafıza)** katmanı bağlanacak.
+### 4. Faz 4: Ağırlık Bozmayan Kişilik Transferi (Activation Steering + Hibrit RAG) — ✅ TAMAMLANDI
+* **Neden LoRA Yerine Steering?** Gemma 4 12B üzerinde aynı 8 soruda `Ham Model`, `SFT`, `Soğuk DPO`, `Bağlamlı DPO`, `Sabit Zirve Pusulası` ve `Karakter Çekirdek + Kaydırma` elma-elma kıyaslandı. Ağırlıkları değiştirmeden yalnızca orta katmanlara kişilik fark vektörü enjekte eden **`Sabit Zirve Pusulası`**, sıfır ezber ve sıfır zekâ kaybıyla tüm LoRA/DPO yöntemlerini geride bıraktı (`reports/cangpt_scoreboard.md`).
+* **Kişilik Uzayı Geometrisi:** 146 gerçek turda (hem Gemma Katman-24 fark vektörü hem Gemma'sız E5 sağlamasıyla) ortak **Çekirdek Zemin (`u_core`)** toplam fark enerjisinin **%48.6'sını** tek başına taşıdığı; artık uzayda `k*=2` sürekli eksen (*Felsefi/Sınırlar ↔ Coşkulu Argo/Kardeşlik*, Katman-24 merkez açısı `±18.8°`) bulunduğu ölçüldü (`reports/persona_geometry_data.json`).
+* **Kazanan Taşıyıcı & Pusula (`173 tok/s` @ RTX 5070 Ti 16 GB):** `G4-MeroMero-26B-A4B` (MoE, 25.2B toplam / 3.8B aktif, `IQ4_XS`) üzerinde sıfır sistem promptlu soğuk zıtlıkla çıkarılan **`vectors/meromero_soguk_zirve_mean.gguf`** (`321 KB`, Katman `10..20`, `scale = +1.5`) + klişesiz **2 cümlelik çekirdek kimlik + eşikli Hibrit RAG (`src/cangpt_memory.py`)** birleşimi:
+  * **Saf Embedding Skoru:** **`95.8`** *(İkonik `98.0`, Görülmemiş `93.7`)* — **Görülmemiş sorularda klişe spamı: `0`!**
+  * **Hız:** **`173.3 tok/s`** (`llama.cpp` CUDA `--control-vector-scaled`), sıfır kurumsal çöküş (`reports/meromero_production_rag.md`).
 
 ### 5. Faz 5: Project Arbor — Gerçek Zamanlı Ses Sentezi
 * Faz 0'da Demucs ile ayıklanan **93 dakikalık gürültüsüz saf `Arbor` ses arşivi**, sıfır oyun gürültülü hazır bir TTS ince ayar veri setidir.
@@ -183,10 +185,16 @@ cangpt/
 │       ├── sft_windowed.jsonl           # <= 2048 token pencereli SFT (31 pencere, sıfır kesilme)
 │       ├── dpo_cold.jsonl               # Deney A: Soğuk/bağlamsız Gemma vs gerçek CanGPT (146 çift)
 │       └── dpo_context.jsonl            # Deney B: Bağlamlı/On-Policy Gemma vs gerçek CanGPT (146 çift)
-├── reports/                         # Faz 2–3 değerlendirme ve benchmark raporları
+├── vectors/                         # Ağırlık bozmayan GGUF kişilik pusulaları
+│   └── meromero_soguk_zirve_mean.gguf   # G4-MeroMero-26B-A4B Soğuk Zıtlık Pusulası (321 KB, L10-20, s=+1.5)
+├── reports/                         # Faz 2–4 değerlendirme, geometri ve benchmark raporları
 │   ├── model_bakeoff_report.md          # 12B/14B/9B taban model seçmeleri
 │   ├── gemma4_refusal_stress_test.md    # 29 prompt reddetme stres testi
 │   ├── eval_progression.md              # Aşama aşama "iyiye mi gitti, kötüye mi?" raporu
+│   ├── cangpt_scoreboard.md             # Tüm modeller ve yöntemler sayısal skor tablosu
+│   ├── meromero_production_rag.md       # Sade Kimlik + Gerçek RAG + Pusula final testi (173 tok/s)
+│   ├── meromero_soguk_zirve.md          # MeroMero Soğuk Zıtlık Pusulası dozaj raporu
+│   ├── persona_geometry_data.json       # 146 tur Katman-24 çekirdek zemin + küme geometri verisi
 │   └── eval_runs/                       # Sabit 8-prompt JSON ölçüm kayıtları
 └── src/
     ├── 01_download.py                   # Faz 0: Kayıpsız YouTube ses indirme
@@ -204,7 +212,15 @@ cangpt/
     ├── 13_train_sft.py                  # Faz 3: Unsloth 4-bit QLoRA SFT eğitimi
     ├── 14_train_dpo.py                  # Faz 3: Unsloth A/B DPO eğitimi
     ├── 15_export_ollama.py              # Faz 3: 16-bit merge & Ollama Modelfile üretimi
-    └── 16_bakeoff_27b_natural.py        # Faz 4: 26B-27B sıfır kısıtlamalı doğal 4o havası testi
+    ├── 16_bakeoff_27b_natural.py        # Faz 4: 26B-27B sıfır kısıtlamalı doğal 4o havası testi
+    ├── 17_persona_vector_steering.py    # Faz 4: Gemma 4 12B Sabit Zirve Pusulası (Activation Steering)
+    ├── 18_score_models.py               # Faz 4: Embedding + BM25 otomatik skor tablosu üretici
+    ├── 19_analyze_persona_geometry.py   # Faz 4: Katman-24 Çekirdek Zemin + Ortogonal Küme Geometrisi
+    ├── 20_eval_core_shift_steering.py   # Faz 4: Karakter Çekirdek + Kaydırma 12B testi
+    ├── 21_generate_meromero_baseline.py # Faz 4: G4-MeroMero Soğuk / Bağlamlı taban cevap üretici
+    ├── 22_meromero_sabit_zirve.py       # Faz 4: llama.cpp Control Vector çıkarımı & dozaj testi
+    ├── 23_eval_meromero_rag_production.py # Faz 4: Sade Kimlik + Gerçek RAG + Pusula üretim testi
+    └── cangpt_memory.py                 # Faz 4: Eşikli Hibrit RAG hafıza modülü
 ```
 
 ---
