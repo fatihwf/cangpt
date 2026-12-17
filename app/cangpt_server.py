@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import Any, Iterator
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
 APP_DIR = Path(__file__).resolve().parent
@@ -31,23 +31,64 @@ PROJECT_ROOT = APP_DIR.parent
 sys.path.insert(0, str(APP_DIR))
 
 from memory_store import HybridMemoryStore  # noqa: E402
+from voice_engine import ZeroVramVoiceEngine  # noqa: E402
 
-BIN_CUDA = PROJECT_ROOT / "training_outputs" / "llama_tools" / "bin_cuda"
+# Taşınabilir paket (runtime/) varsa önce HF önbelleğini oraya yönlendir
+PORTABLE_HF_CACHE = PROJECT_ROOT / "runtime" / "hf_cache"
+if PORTABLE_HF_CACHE.exists():
+    os.environ.setdefault("HF_HOME", str(PORTABLE_HF_CACHE))
+
+PORTABLE_BIN_CUDA = PROJECT_ROOT / "runtime" / "llama_cuda"
+DEV_BIN_CUDA = PROJECT_ROOT / "training_outputs" / "llama_tools" / "bin_cuda"
+BIN_CUDA = PORTABLE_BIN_CUDA if (PORTABLE_BIN_CUDA / "llama-server.exe").exists() else DEV_BIN_CUDA
 SERVER_EXE = BIN_CUDA / "llama-server.exe"
+PORTABLE_GGUF_PATH = PROJECT_ROOT / "runtime" / "models" / "G4-MeroMero-26B-A4B.i1-IQ4_XS.gguf"
 CORE_CVEC_PATH = PROJECT_ROOT / "vectors" / "meromero_soguk_zirve_mean.gguf"
 EVOLVED_CVEC_PATH = PROJECT_ROOT / "vectors" / "meromero_evrilen_aktif.gguf"
 STATIC_INDEX = APP_DIR / "static" / "index.html"
 SANDBOX_MEMORY_DIR = PROJECT_ROOT / "data" / "memory_test"
 
-LLAMA_PORT = 18089
-APP_PORT = 8000
+LLAMA_PORT = int(os.environ.get("CANGPT_LLAMA_PORT", "18089"))
+APP_PORT = int(os.environ.get("CANGPT_PORT", "8000"))
 CVEC_SCALE = 1.5
 CVEC_LAYERS = (10, 20)
 
 llama_proc: subprocess.Popen | None = None
 memory_store: HybridMemoryStore | None = None
 sandbox_store: HybridMemoryStore | None = None
+voice_engine: ZeroVramVoiceEngine | None = None
 active_cvec_path: Path = CORE_CVEC_PATH
+gpu_profile_label: str = "unknown"
+
+
+def detect_gpu_llama_profile(reserve_tts_vram: bool = True) -> tuple[int, int, str]:
+    """GPU VRAM'ini ölçüp LLM + Anka-Arbor LoRA (~2.1 GB pik) için 8/12/16 GB taşmasız (-ngl, -c) seçer."""
+    env_ngl = os.environ.get("CANGPT_NGL", "").strip()
+    env_ctx = os.environ.get("CANGPT_CTX", "").strip()
+    if env_ngl and env_ctx:
+        return int(env_ngl), int(env_ctx), f"env (ngl={env_ngl}, ctx={env_ctx})"
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+            text=True,
+            timeout=5,
+        ).strip().splitlines()[0]
+        total_mib = int(out.strip())
+    except Exception:
+        total_mib = 12288
+
+    if reserve_tts_vram:
+        if total_mib >= 15500:
+            return 25, 4096, f"16GB+ Sesli Mod ({total_mib} MiB | ngl=25, ctx=4096 + 2.1GB TTS payı)"
+        if total_mib >= 11000:
+            return 18, 4096, f"12GB Sesli Mod ({total_mib} MiB | ngl=18, ctx=4096 + 2.1GB TTS payı)"
+        return 10, 4096, f"8GB Sesli Mod ({total_mib} MiB | ngl=10, ctx=4096 + 2.1GB TTS payı)"
+
+    if total_mib >= 15500:
+        return 99, 8192, f"16GB+ Yalnız Metin ({total_mib} MiB | ngl=99, ctx=8192)"
+    if total_mib >= 11000:
+        return 24, 4096, f"12GB Yalnız Metin ({total_mib} MiB | ngl=24, ctx=4096)"
+    return 15, 4096, f"8GB Yalnız Metin ({total_mib} MiB | ngl=15, ctx=4096)"
 
 
 def resolve_active_cvec() -> tuple[Path, str]:
@@ -77,6 +118,11 @@ def get_store(sandbox: bool = False) -> HybridMemoryStore:
 
 
 def resolve_meromero_gguf() -> Path:
+    env_gguf = os.environ.get("CANGPT_GGUF_PATH", "").strip()
+    if env_gguf and Path(env_gguf).exists():
+        return Path(env_gguf)
+    if PORTABLE_GGUF_PATH.exists():
+        return PORTABLE_GGUF_PATH
     base = Path.home() / ".ollama" / "models"
     manifest = base / "manifests" / "hf.co" / "mradermacher" / "G4-MeroMero-26B-A4B-i1-GGUF" / "IQ4_XS"
     if manifest.exists():
@@ -84,7 +130,9 @@ def resolve_meromero_gguf() -> Path:
         for layer in data.get("layers", []):
             if layer.get("mediaType") == "application/vnd.ollama.image.model":
                 return base / "blobs" / layer["digest"].replace(":", "-")
-    raise FileNotFoundError("G4-MeroMero-26B-A4B IQ4_XS GGUF Ollama manifestinde bulunamadı!")
+    raise FileNotFoundError(
+        f"G4-MeroMero-26B-A4B IQ4_XS GGUF bulunamadı! ({PORTABLE_GGUF_PATH} veya Ollama manifesti)"
+    )
 
 
 def unload_ollama_if_running() -> None:
@@ -110,7 +158,7 @@ def unload_ollama_if_running() -> None:
 
 
 def start_llama_server() -> subprocess.Popen:
-    global active_cvec_path
+    global active_cvec_path, gpu_profile_label
     unload_ollama_if_running()
     gguf_path = resolve_meromero_gguf()
     if not SERVER_EXE.exists():
@@ -119,13 +167,15 @@ def start_llama_server() -> subprocess.Popen:
     if not cvec_path.exists():
         raise FileNotFoundError(f"Pusula vektörü bulunamadı: {cvec_path}")
     active_cvec_path = cvec_path
+    has_tts = bool(voice_engine and voice_engine.tts_ready())
+    ngl, ctx_size, gpu_profile_label = detect_gpu_llama_profile(reserve_tts_vram=has_tts)
 
     rel_cvec = cvec_path.relative_to(PROJECT_ROOT).as_posix()
     cmd = [
         str(SERVER_EXE),
         "-m", str(gguf_path),
-        "-ngl", "99",
-        "-c", "8192",
+        "-ngl", str(ngl),
+        "-c", str(ctx_size),
         "-ctk", "q8_0",
         "-ctv", "q8_0",
         "--port", str(LLAMA_PORT),
@@ -134,16 +184,18 @@ def start_llama_server() -> subprocess.Popen:
         "--control-vector-scaled", f"{rel_cvec}:{CVEC_SCALE}",
         "--control-vector-layer-range", str(CVEC_LAYERS[0]), str(CVEC_LAYERS[1]),
     ]
-    print(f"[LLAMA-SERVER] Başlatılıyor ({cvec_mode}): G4-MeroMero + {rel_cvec}:{CVEC_SCALE} (L{CVEC_LAYERS[0]}-{CVEC_LAYERS[1]}, 8K q8_0 KV)", flush=True)
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(PROJECT_ROOT),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    print(f"[LLAMA-SERVER] Başlatılıyor ({cvec_mode} | {gpu_profile_label}): G4-MeroMero + {rel_cvec}:{CVEC_SCALE} (L{CVEC_LAYERS[0]}-{CVEC_LAYERS[1]})", flush=True)
+    popen_kwargs: dict[str, Any] = {
+        "cwd": str(PROJECT_ROOT),
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.PIPE,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+    }
+    if os.name == "nt":
+        popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    proc = subprocess.Popen(cmd, **popen_kwargs)
     t0 = time.time()
     while time.time() - t0 < 120:
         if proc.poll() is not None:
@@ -205,10 +257,17 @@ def summarize_turns_sync(turns: list[dict[str, Any]]) -> str:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    global llama_proc, memory_store
+    global llama_proc, memory_store, voice_engine
     memory_store = HybridMemoryStore()
+    voice_engine = ZeroVramVoiceEngine()
     print(f"[HAFIZA] Yüklendi: {len(memory_store.episodes)} konu kartı | {len(memory_store.turns)} ham tur", flush=True)
+    print(f"[SES] Motor: {voice_engine.tts_label() if voice_engine.tts_ready() else 'TTS yok'} | STT: faster-whisper {voice_engine.whisper_model_name} (0 VRAM)", flush=True)
     llama_proc = start_llama_server()
+    if voice_engine.tts_ready():
+        try:
+            voice_engine._ensure_anka()
+        except Exception as exc:
+            print(f"[TTS UYARI] Ön yükleme atlandı: {exc}", flush=True)
     try:
         yield
     finally:
@@ -238,6 +297,10 @@ class ArchiveSessionRequest(BaseModel):
     sandbox: bool = False
 
 
+class TtsRequest(BaseModel):
+    text: str
+
+
 @app.get("/")
 def serve_index():
     return FileResponse(STATIC_INDEX)
@@ -249,11 +312,41 @@ def health():
     return {
         "ok": llama_proc is not None and llama_proc.poll() is None,
         "model": "G4-MeroMero-26B-A4B (IQ4_XS)",
+        "gpu_profile": gpu_profile_label,
         "compass_mode": cvec_mode,
         "control_vector": f"{active_cvec_path.name} (s={CVEC_SCALE:+.1f}, L{CVEC_LAYERS[0]}-{CVEC_LAYERS[1]})",
+        "tts_ready": voice_engine.tts_ready() if voice_engine else False,
+        "tts_engine": voice_engine.tts_label() if (voice_engine and voice_engine.tts_ready()) else "",
+        "stt_model": f"faster-whisper-{voice_engine.whisper_model_name} (CPU 0 VRAM)" if voice_engine else "",
         "episodes": len(memory_store.episodes) if memory_store else 0,
         "turns": len(memory_store.turns) if memory_store else 0,
     }
+
+
+@app.post("/api/stt")
+async def speech_to_text(audio: UploadFile = File(...)):
+    """Tarayıcı mikrofon kaydını 0 MB VRAM ile Türkçeye çevirir."""
+    assert voice_engine is not None
+    raw = await audio.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail="Boş ses kaydı")
+    try:
+        text = voice_engine.transcribe_audio_bytes(raw, mime_hint=audio.content_type or "audio/webm")
+        return {"text": text}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"STT hatası: {exc}")
+
+
+@app.post("/api/tts")
+def text_to_speech(req: TtsRequest):
+    """CanGPT cümlesini 0 MB VRAM Piper-Arbor ONNX ile WAV sese dönüştürür."""
+    assert voice_engine is not None
+    if not voice_engine.tts_ready():
+        raise HTTPException(status_code=503, detail="Arbor TTS ONNX modeli henüz hazır değil")
+    wav_bytes = voice_engine.synthesize_wav_bytes(req.text)
+    if not wav_bytes:
+        return Response(status_code=204)
+    return Response(content=wav_bytes, media_type="audio/wav")
 
 
 @app.get("/api/sessions")

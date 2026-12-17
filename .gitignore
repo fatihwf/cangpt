@@ -25,6 +25,8 @@ anchors/
 
 # === YEREL İNCELEME & GEÇİCİ ÇIKTILAR (YEREL YOL İÇERİR) ===
 output/
+dist/
+runtime/
 linkler.txt
 data/memory/
 data/memory_test/

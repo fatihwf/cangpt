@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CanGPT</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #050506;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 28px;
+      transition: opacity 0.7s ease;
+    }
+    .wrap.fading { opacity: 0; }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      font-style: italic;
+      font-size: clamp(34px, 5vw, 48px);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #a1a1aa;
+      line-height: 1.65;
+      max-width: 580px;
+      margin-bottom: 34px;
+    }
+
+    /* İlk Açılış Bilgi Kutusu */
+    .sys-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .sys-box {
+      background: #0e0e11;
+      border: 1px solid #222227;
+      border-radius: 12px;
+      padding: 14px 14px;
+      text-align: left;
+    }
+    .sys-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #71717a;
+      margin-bottom: 5px;
+    }
+    .sys-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e4e4e7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .primary-btn {
+      background: #ffffff;
+      color: #050506;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 38px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .primary-btn:hover { background: #e4e4e7; transform: translateY(-1px); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #71717a;
+    }
+
+    /* === BÜYÜK ORTALANMIŞ BEYAZ PROGRESS BAR ALANI === */
+    .progress-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .progress-panel.visible { display: flex; }
+
+    .stage-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+    }
+
+    .stage-desc {
+      font-size: 15px;
+      color: #a1a1aa;
+      line-height: 1.6;
+      max-width: 600px;
+      min-height: 48px;
+      margin-bottom: 28px;
+    }
+
+    .bar-wrap {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      background: #18181c;
+      border: 1px solid #2a2a31;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.32);
+    }
+
+    .bar-fill.indeterminate {
+      width: 34% !important;
+      position: absolute;
+      left: 0;
+      animation: slideBar 1.5s ease-in-out infinite;
+    }
+    @keyframes slideBar {
+      0% { left: -34%; }
+      100% { left: 100%; }
+    }
+
+    .bar-stats {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 30px;
+    }
+
+    .pct-big {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .detail-stat {
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+
+    /* 6 Adımlı Sade İlerleme Listesi */
+    .steps-list {
+      width: 100%;
+      background: #0b0b0e;
+      border: 1px solid #1e1e24;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #71717a;
+      padding: 3px 0;
+    }
+    .step-row.active { color: #ffffff; font-weight: 500; }
+    .step-row.done { color: #a1a1aa; }
+
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .step-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .step-row.active .step-icon { animation: pulseDot 1.1s ease-in-out infinite; }
+    @keyframes pulseDot { 50% { opacity: 0.35; } }
+
+    .step-size {
+      font-size: 12px;
+      color: #52525b;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-row.active .step-size { color: #d4d4d8; }
+
+    .error-box {
+      display: none;
+      width: 100%;
+      margin-top: 22px;
+      background: #170d0e;
+      border: 1px solid #451a1d;
+      border-radius: 12px;
+      padding: 16px 18px;
+      text-align: left;
+    }
+    .error-box.visible { display: block; }
+    .error-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fca5a5;
+      margin-bottom: 6px;
+    }
+    .error-msg {
+      font-size: 13px;
+      color: #d4d4d8;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .warn-banner {
+      display: none;
+      width: 100%;
+      margin-bottom: 20px;
+      background: #18140b;
+      border: 1px solid #3f3112;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #fde68a;
+      text-align: left;
+    }
+    .warn-banner.visible { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <div id="wrap" class="wrap">
+    <div class="card">
+      <div class="logo">CanGPT</div>
+
+      <!-- İlk Kurulum Onay Ekranı -->
+      <div id="welcome-panel" style="width:100%; display:none; flex-direction:column; align-items:center;">
+        <p class="subtitle">
+          İlk açılışta CanGPT'nin ana beyni, Arbor ses motoru, mikrofon dinleyicisi ve hafıza sistemi bilgisayarına bir kereliğine indirilecek. Kurulum bitince tamamen çevrimdışı çalışır.
+        </p>
+
+        <div id="warn-banner" class="warn-banner"></div>
+
+        <div class="sys-grid">
+          <div class="sys-box">
+            <div class="sys-label">Ekran Kartı</div>
+            <div id="sys-gpu" class="sys-val">Kontrol ediliyor...</div>
+          </div>
+          <div class="sys-box">
+            <div class="sys-label">Toplam İndirme</div>
+            <div class="sys-val">~18.5 GB (Tek Sefer)</div>
+          </div>
+          <div class="sys-box">
+            <div class="sys-label">Boş Disk Alanı</div>
+            <div id="sys-disk" class="sys-val">Kontrol ediliyor...</div>
+          </div>
+        </div>
+
+        <button id="btn-start" class="primary-btn" type="button">Kurulumu Başlat ve CanGPT'yi Uyandır</button>
+        <div class="note">İnternet kesilirse veya pencereyi kapatırsan indirme kaldığı yerden devam eder.</div>
+      </div>
+
+      <!-- Ortada Büyük Beyaz Progress Bar Ekranı (Hem Kurulum Hem Uyanış) -->
+      <div id="progress-panel" class="progress-panel">
+        <div id="stage-title" class="stage-title">Hazırlanıyor...</div>
+        <div id="stage-desc" class="stage-desc">Bileşenler kontrol ediliyor.</div>
+
+        <div class="bar-wrap">
+          <div class="bar-track">
+            <div id="bar-fill" class="bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="bar-stats">
+          <div id="pct-big" class="pct-big">%0</div>
+          <div id="detail-stat" class="detail-stat"></div>
+        </div>
+
+        <div id="steps-list" class="steps-list"></div>
+
+        <div id="error-box" class="error-box">
+          <div class="error-title">Kurulum Sırasında Bağlantı veya Sistem Hatası Oluştu</div>
+          <div id="error-msg" class="error-msg"></div>
+          <button id="btn-retry" class="primary-btn" type="button" style="padding:11px 24px; font-size:14px;">Kaldığı Yerden Devam Et</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Koyu arka planda yavaşça süzülen beyaz parçacıklar
+    (function startParticles() {
+      const c = document.getElementById("particles");
+      const ctx = c.getContext("2d");
+      const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const pts = Array.from({ length: 40 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: Math.random() * 1.4 + 0.4,
+        vy: -(Math.random() * 0.25 + 0.06),
+        vx: (Math.random() - 0.5) * 0.14,
+        a: Math.random() * 0.35 + 0.1,
+      }));
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of pts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = c.height + 10; p.x = Math.random() * c.width; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(244, 244, 248, ${p.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    const wrap = document.getElementById("wrap");
+    const welcomePanel = document.getElementById("welcome-panel");
+    const progressPanel = document.getElementById("progress-panel");
+    const sysGpu = document.getElementById("sys-gpu");
+    const sysDisk = document.getElementById("sys-disk");
+    const warnBanner = document.getElementById("warn-banner");
+    const btnStart = document.getElementById("btn-start");
+    const btnRetry = document.getElementById("btn-retry");
+    const stageTitle = document.getElementById("stage-title");
+    const stageDesc = document.getElementById("stage-desc");
+    const barFill = document.getElementById("bar-fill");
+    const pctBig = document.getElementById("pct-big");
+    const detailStat = document.getElementById("detail-stat");
+    const stepsList = document.getElementById("steps-list");
+    const errorBox = document.getElementById("error-box");
+    const errorMsg = document.getElementById("error-msg");
+
+    let redirected = false;
+
+    function renderSteps(steps) {
+      if (!steps || !steps.length) {
+        stepsList.style.display = "none";
+        return;
+      }
+      stepsList.style.display = "flex";
+      stepsList.innerHTML = steps.map(s => {
+        const cls = s.state === "done" ? "done" : (s.state === "active" ? "active" : "");
+        const icon = s.state === "done" ? "✓" : (s.state === "active" ? "●" : "○");
+        return `
+          <div class="step-row ${cls}">
+            <div class="step-left">
+              <span class="step-icon">${icon}</span>
+              <span>${s.label}</span>
+            </div>
+            <span class="step-size">${s.size || ""}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch("/api/status", { cache: "no-store" });
+        const st = await res.json();
+
+        if (st.gpu_label) sysGpu.textContent = st.gpu_label;
+        if (st.disk_free_gb != null) sysDisk.textContent = `${st.disk_free_gb.toFixed(1)} GB boş`;
+
+        if (st.warning) {
+          warnBanner.textContent = st.warning;
+          warnBanner.classList.add("visible");
+        } else {
+          warnBanner.classList.remove("visible");
+        }
+
+        if (st.phase === "needs_install") {
+          welcomePanel.style.display = "flex";
+          progressPanel.classList.remove("visible");
+          btnStart.disabled = !st.can_install;
+        } else {
+          welcomePanel.style.display = "none";
+          progressPanel.classList.add("visible");
+          stageTitle.textContent = st.stage_title || "Hazırlanıyor...";
+          stageDesc.textContent = st.stage_desc || "";
+
+          const pct = Math.max(0, Math.min(100, Number(st.overall_pct || 0)));
+          if (st.indeterminate) {
+            barFill.classList.add("indeterminate");
+            pctBig.textContent = "…";
+          } else {
+            barFill.classList.remove("indeterminate");
+            barFill.style.width = `${pct.toFixed(1)}%`;
+            pctBig.textContent = `%${Math.round(pct)}`;
+          }
+          detailStat.textContent = st.detail || "";
+          renderSteps(st.steps || []);
+
+          if (st.error) {
+            errorBox.classList.add("visible");
+            errorMsg.textContent = st.error;
+          } else {
+            errorBox.classList.remove("visible");
+          }
+
+          if (st.phase === "ready" && st.app_url && !redirected) {
+            redirected = true;
+            barFill.classList.remove("indeterminate");
+            barFill.style.width = "100%";
+            pctBig.textContent = "%100";
+            stageTitle.textContent = "CanGPT Uyandı";
+            stageDesc.textContent = "Kara delikten dönüş hikayesi açılıyor...";
+            setTimeout(() => {
+              wrap.classList.add("fading");
+              setTimeout(() => { window.location.replace(st.app_url); }, 650);
+            }, 350);
+            return;
+          }
+        }
+      } catch (e) {
+        // Launcher geçici meşgul olabilir, yeniden dene
+      }
+      setTimeout(poll, 350);
+    }
+
+    btnStart.addEventListener("click", async () => {
+      btnStart.disabled = true;
+      await fetch("/api/start", { method: "POST" });
+    });
+
+    btnRetry.addEventListener("click", async () => {
+      errorBox.classList.remove("visible");
+      await fetch("/api/start", { method: "POST" });
+    });
+
+    poll();
+  </script>
+</body>
+</html>
