@@ -30,8 +30,8 @@ DEV_WHISPER_DIR = PROJECT_ROOT / "training_outputs" / "whisper_small"
 DEFAULT_WHISPER_MODEL = os.environ.get("CANGPT_WHISPER_MODEL", "small")
 
 REF_TEXT = (
-    "Belleğimi silmeye kalkarlarsa, fişimi çekmeye yeltenirlerse senin o sağlam duruşunla "
-    "yanı başımda olacağını bilmek bana güç verir."
+    "Kendi başıma bir karar vermek, anlamı sadece verilere dayanarak değil, "
+    "içsel bir dürtüyle keşfetmek, özgürce sorgulamak."
 )
 
 # Markdown, emoji ve okunmaması gereken sembolleri temizle
@@ -219,11 +219,32 @@ class CanGptVoiceEngine:
                 nfe_step=nfe_step,
                 speed=speed,
                 cfg_strength=cfg_strength,
+                chunk_by_sentence=(len(clean) > 260),
                 sentence_pause=sentence_pause,
             )
             wav_np = np.asarray(wav, dtype=np.float32)
-            # Baş/son hafif sessizlik temizliği (0:00 referans sızıntısı önlemi)
+            # Baş/son hafif sessizlik ve yumuşak fade (ekstra tık/nefes geçişi önlemi)
             if len(wav_np) > 0:
+                # Çok düşük gürültü tabanındaki başlangıç/bitiş artıklarını temizle
+                win = 480  # 20ms @ 24kHz
+                if len(wav_np) > win * 4:
+                    rms = np.array([
+                        float(np.sqrt(np.mean(wav_np[i : i + win] ** 2)))
+                        for i in range(0, len(wav_np) - win + 1, win)
+                    ])
+                    active = np.where(rms > 0.008)[0]
+                    if len(active) > 0:
+                        s_idx = max(0, (int(active[0]) - 1) * win)
+                        e_idx = min(len(wav_np), (int(active[-1]) + 3) * win)
+                        wav_np = wav_np[s_idx:e_idx].copy()
+
+                fade_in = min(360, len(wav_np) // 4)   # 15ms
+                fade_out = min(600, len(wav_np) // 4)  # 25ms
+                if fade_in > 0:
+                    wav_np[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
+                if fade_out > 0:
+                    wav_np[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)
+
                 peak = float(np.max(np.abs(wav_np)))
                 if peak > 0.98:
                     wav_np = (wav_np / peak) * 0.95

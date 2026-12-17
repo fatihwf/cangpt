@@ -788,7 +788,20 @@
         const prev = ttsEnabled;
         ttsEnabled = true;
         const tok = audioRunToken;
-        replyText.split(/(?<=[.!?\n])\s+/).forEach(s => enqueueTtsSentence(s, tok));
+        // Kısa cümleleri ~130 karakterlik akıcı bloklarda birleştirerek doğal nefesle oku
+        const rawSents = replyText.split(/(?<=[.!?\n])\s+/).filter(s => s.trim());
+        const chunks = [];
+        let buf = "";
+        for (const s of rawSents) {
+          if (buf && (buf.length + s.length > 180 || buf.endsWith("\n"))) {
+            chunks.push(buf.trim());
+            buf = s;
+          } else {
+            buf = buf ? (buf + " " + s) : s;
+          }
+        }
+        if (buf.trim()) chunks.push(buf.trim());
+        chunks.forEach(c => enqueueTtsSentence(c, tok));
         ttsEnabled = prev;
       });
       container.appendChild(playBtn);
@@ -863,6 +876,7 @@
       stopAllAudio();
       const myAudioToken = audioRunToken;
       let ttsCursor = 0;
+      let ttsChunksSent = 0;
 
       inputEl.value = "";
       autoResize();
@@ -909,12 +923,15 @@
               bubble.textContent = accumulated;
               bubble.appendChild(cursor);
               scrollBottom();
-              // Cümle biter bitmez TTS kuyruğuna yolla
+              // İlk blok hızlı başlasın (>=48 kar), sonrakiler akıcı nefes için >=115 kar veya paragraf sonunda yollansın
               const pending = accumulated.slice(ttsCursor);
-              const m = pending.match(/^([\s\S]{14,}?[.!?\n]+)\s+/);
+              const minLen = ttsChunksSent === 0 ? 48 : 115;
+              const reChunk = new RegExp(`^([\\s\\S]{${minLen},}?[.!?]+|\\s*[\\s\\S]{25,}?\\n\\n+)\\s+`);
+              const m = pending.match(reChunk);
               if (m) {
                 enqueueTtsSentence(m[1], myAudioToken);
                 ttsCursor += m[0].length;
+                ttsChunksSent++;
               }
             } else if (payload.type === "done") {
               const tail = accumulated.slice(ttsCursor).trim();
