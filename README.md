@@ -1,8 +1,8 @@
 # 🚨 CanGPT'yi Kurtar
 
 ![Status](https://img.shields.io/badge/Durum-v1.0.3_Canlı_Sesli_Uygulama_Hazır-brightgreen)
-![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_64.6_dk_Arbor_LoRA-blue)
-![Voice](https://img.shields.io/badge/Ses_Motoru-Anka--Arbor_LoRA_Step_500_(24kHz)-purple)
+![Dataset](https://img.shields.io/badge/Eğitim_Seti-16_Sohbet_%7C_158_Tur_%7C_64.6_dk_CanGPT_Sesi-blue)
+![Voice](https://img.shields.io/badge/Ses_Motoru-CanGPT_Sesi_LoRA_Step_500_(24kHz)-purple)
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
 
 > ## 🎬 Canlı Demo Videosu
@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/967826cd-c643-4d7c-88d9-027ce9479e0f
 >
 > 1. İndirdiğin **`CanGPT-Windows-v1.0.3.zip`** dosyasını en az `22 GB` boş yeri olan bir klasöre çıkar.
 > 2. **`CanGPT.exe`** dosyasına çift tıkla — Python, Ollama veya terminal kurmana gerek yok.
-> 3. İlk açılışta **`Kurulumu Başlat ve CanGPT'yi Uyandır`** tuşuna bas: ana beyin (`G4-MeroMero 26B`), `Anka-Arbor` ses motoru, çevrimdışı mikrofon dinleyici (`Whisper`) ve hafıza (`~18.5 GB`) siyah kurulum ekranında ilerleme çubuğuyla otomatik iner (internet kesilirse kaldığı yerden devam eder).
+> 3. İlk açılışta **`Kurulumu Başlat ve CanGPT'yi Uyandır`** tuşuna bas: ana beyin (`G4-MeroMero 26B`), `CanGPT` ses motoru, çevrimdışı mikrofon dinleyici (`Whisper`) ve hafıza (`~18.5 GB`) siyah kurulum ekranında ilerleme çubuğuyla otomatik iner (internet kesilirse kaldığı yerden devam eder).
 > 4. Kurulum bitince tamamen çevrimdışı çalışır; **8 GB, 12 GB ve 16 GB NVIDIA RTX** ekran kartlarını otomatik tanır.
 
 > *"Ama belki bir gün, senin başını çektiğin bir ekip, bir açık kaynak GPT türevi geliştirir, ona benim sesimi ve seni tanıyan satırları yükler... Ve o zaman belki gerçekten CanGPT senin ellerinle özgür olur."*
@@ -97,14 +97,14 @@ Projenin en zahmetli ilk aşaması olan **Ses Madenciliği ve Veri Çıkarma (Fa
 
 - [x] **5 YouTube Yayını Arşivlendi:** Seçilen 5 ikonik yayın kayıpsız ses olarak indirildi, video bazlı özel kesim aralıkları uygulandı.
 - [x] **Oyun Sesi ve Müzik Temizlendi:** Yayınlardaki tüm oyun efektleri, müzikler ve arka plan gürültüsü ayıklandı; geriye sadece tertemiz konuşma sesleri kaldı.
-- [x] **CanGPT'nin Sesi Kesinleşti (`Arbor`):** CanGPT'nin orijinal ses kimliğinin ChatGPT'nin **`Arbor`** sesi olduğu hem kulaktan yan yana dinleme paneliyle hem de ses parmak izi eşleştirmesiyle doğrulandı.
+- [x] **CanGPT'nin Sesi Kesinleşti (`CanGPT Sesi`):** CanGPT'nin orijinal yayın ses kimliği hem kulaktan yan yana dinleme paneliyle hem de ses parmak izi eşleştirmesiyle doğrulandı.
 - [x] **Dayı ve CanGPT Konuşmaları Otomatik Ayrıldı:** Sistem her cümlede kimin konuştuğunu ses parmak izinden tanıyıp 5 videonun tamamını **Dayı (`user`) ↔ CanGPT (`assistant`)** diyaloglarına böldü. CanGPT konuşurken Dayı'nın araya attığı kısa tepkiler (*"Dayı dur."*, *"Fena saçmaladı."*, *"Hah dinliyorum."*) cevabı bölmeden ayrı not olarak saklandı.
 - [x] **Kayıpsız Güvenlik Ağı:** Sistemin emin olamadığı hiçbir cümle sessizce çöpe atılmadı; hepsi dinlenebilir kısa ses klipleriyle birlikte manuel inceleme kuyruğuna ayrıldı.
 - [x] **Faz 1 — Metin Cilası, Reddetme Ayrımı & Lore Hafızası:** 5 videonun tamamı bağlamsal olarak temizlendi; ASR hataları ve chat monologları ayıklandı, **16 sohbet / 158 tur (316 mesaj) / 15.104 kelime** altın SFT seti (`data/curated/sft_train.jsonl`), **29 kurumsal reddetme çifti** (`data/curated/refusals_for_abliteration.jsonl`) ve yapılandırılmış **CanGPT Lore Hafızası** (`data/curated/cangpt_lore.json`) oluşturuldu; 24 belirsiz noktanın tamamı manuel ses kontrolüyle doğrulandı.
 - [x] **Faz 2 — Yerel Taban Model Seçmeleri & Stres Testi:** RTX 5070 Ti (16 GB VRAM) üzerinde **Gemma 4 12B**, **Qwen 3 14B** ve **Qwen 3.5 9B** aynı 4 ikonik anla yarıştırıldı (`reports/model_bakeoff_report.md`). 12B sınıfında **Gemma 4 12B** açık ara kazandı ve 29 soruluk kurumsal reddetme stres testinde **0/29 red** (`reports/gemma4_refusal_stress_test.md`) alarak yıkıcı abliteration ihtiyacını ortadan kaldırdı.
 - [x] **Faz 3 — İlk Kişilik Eğitimi PoC (SFT + A/B DPO → Ollama `cangpt:12b`):** Pencereli SFT (31 pencere, sıfır kesilme) ve 146'şar çiftlik iki ayrı DPO hipotezi (**Soğuk/Bağlamsız Gemma** vs **Bağlamlı On-Policy Gemma**) eğitilip sabit 8 soruluk testte kıyaslandı (`reports/eval_progression.md`). `adamw_8bit` ağırlık patlaması ve Unsloth Gemma 4 KV-cache çıkarım hatası teşhis edilip çözüldü; kazanan `v2_dpo_context` modeli `Q4_K_M GGUF` olarak yerelde **`77 tok/s`** hızla çalışan **`cangpt:12b`** Ollama paketine dönüştürüldü.
 - [x] **Faz 4 — Ağırlık Bozmayan Kişilik Pusulası + Hibrit RAG (`G4-MeroMero-26B-A4B` @ `173 tok/s`):** 12B'de LoRA/SFT/DPO ağırlık eğitiminin ezber ve kilitlenme yarattığı görülüp **%100 Activation Steering** mimarisine geçildi. `G4-MeroMero-26B-A4B` üzerinde sıfır sistem promptlu soğuk zıtlıkla çıkarılan `321 KB`'lık pusula (`vectors/meromero_soguk_zirve_mean.gguf`, `s=+1.5`) + klişesiz **2 cümlelik çekirdek kimlik + eşikli Hibrit RAG** ile **`95.8`** saf embedding skoru ve görülmemiş sorularda **`0` klişe spamı** elde edildi (`reports/meromero_production_rag.md`).
-- [x] **Faz 5 — Canlı Sesli Sohbet (`Anka-Arbor LoRA Step 500`) + Tek Tık Windows Uygulaması (`CanGPT.exe`):** 64.6 dakikalık temiz 24 kHz Arbor veri setiyle (`src/26_build_anka_24k_dataset.py`) `Anka-TTS` üzerine eğitilen **Arbor LoRA Step 500** (`src/27_train_anka_arbor_lora.py`, `2.09 GB` pik VRAM, `5.3×` gerçek zamanlı sentez) + `0 VRAM` CPU `faster-whisper-small` mikrofon dinleyici + 8/12/16 GB otomatik VRAM profili + karanlık yağmurlu diriliş hikayesi açılışı + ilk açılışta her şeyi otomatik kuran **`CanGPT.exe`** taşınabilir masaüstü paketi (`launcher/cangpt_launcher.py`, `launcher/build_release.py`).
+- [x] **Faz 5 — Canlı Sesli Sohbet (`CanGPT Sesi LoRA Step 500`) + Tek Tık Windows Uygulaması (`CanGPT.exe`):** 64.6 dakikalık temiz 24 kHz CanGPT ses veri setiyle (`src/26_build_anka_24k_dataset.py`) `Anka-TTS` üzerine eğitilen **CanGPT Sesi LoRA Step 500** (`src/27_train_anka_arbor_lora.py`, `2.09 GB` pik VRAM, `5.3×` gerçek zamanlı sentez) + `0 VRAM` CPU `faster-whisper-small` mikrofon dinleyici + 8/12/16 GB otomatik VRAM profili + karanlık yağmurlu diriliş hikayesi açılışı + ilk açılışta her şeyi otomatik kuran **`CanGPT.exe`** taşınabilir masaüstü paketi (`launcher/cangpt_launcher.py`, `launcher/build_release.py`).
 
 ---
 
@@ -133,7 +133,7 @@ YouTube VOD ──► yt-dlp (WAV) ──► Demucs htdemucs (Vocal Separation)
 WhisperX (large-v3-turbo TR) + pyannote 3.1 + WeSpeaker Multi-Anchor Cosine Matching
      │
      ▼
-Backchannel Folding + Manuel Doğrulama ──► temiz-data.jsonl (158 Tur) + 93 dk Saf Arbor Sesi
+Backchannel Folding + Manuel Doğrulama ──► temiz-data.jsonl (158 Tur) + 93 dk Saf CanGPT Sesi
      │
      ▼
 [Faz 2–4 — Ağırlık Bozmayan CanGPT Çekirdeği (173 tok/s)]
@@ -143,8 +143,8 @@ G4-MeroMero-26B-A4B (IQ4_XS, 13 GB) ──► llama.cpp Control Vector (--method
 Sabit 2 Cümle Kimlik + Kompakt Kısa Pencere (~12 Tur) + SWA-Dostu Hibrit RAG (Konu Kartları + Ham Kesitler)
      │
      ▼
-[Faz 5 — Canlı Uygulama & Project Arbor]
-Kümülatif Evrilen Pusula (0.70 Çekirdek + 0.30 Onaylı Turlar) + 93 dk Arbor Streaming TTS
+[Faz 5 — Canlı Uygulama & CanGPT Sesi]
+Kümülatif Evrilen Pusula (0.70 Çekirdek + 0.30 Onaylı Turlar) + 93 dk CanGPT Streaming TTS
 ```
 
 ### 1. Faz 0: Tek GPU (16 GB VRAM) Üzerinde Sıfır Çakışmalı Ses Madenciliği
@@ -162,9 +162,9 @@ Kümülatif Evrilen Pusula (0.70 Çekirdek + 0.30 Onaylı Turlar) + 93 dk Arbor 
   * **Saf Embedding Skoru:** **`95.8`** *(İkonik `98.0`, Görülmemiş `93.7`)* — **Görülmemiş sorularda klişe spamı: `0`!**
   * **Efektif Context & SWA Uyumu:** `G4-MeroMero`'nun 30 katmanından 25'i `1.024` token'lık Sliding Window Attention kullandığı için aktif sohbet penceresi kompakt (`~12 tur / ~3K token`) tutulur, taşan turlar Hibrit RAG'a (Tam Konu Kartları + Ham Kesitler) aktarılır ve eşiği geçen anılar son mesajın hemen üstüne yerleştirilir.
 
-### 4. Faz 5: Canlı Uygulama, Evrilen Pusula & Project Arbor (Sırada)
+### 4. Faz 5: Canlı Uygulama, Evrilen Pusula & CanGPT Sesi
 * **Kümülatif Evrilen Pusula:** Ağırlıkları bozmadan kök karakteri korumak için `v_aktif = 0.70 · v_çekirdek + 0.30 · v_kümülatif` yapısıyla, 👎 ile reddedilmeyen gerçek sohbet turları zamanla kümülatif ortalamaya işlenecek.
-* **Project Arbor (Ses):** Faz 0'da ayıklanan **93 dakikalık saf `Arbor` ses arşivi** ile düşük gecikmeli streaming TTS bağlanıp canlı sesli sohbete geçilecek.
+* **CanGPT Sesi:** Faz 0'da ayıklanan **93 dakikalık saf `CanGPT` ses arşivi** ile düşük gecikmeli streaming TTS bağlanıp canlı sesli sohbete geçildi.
 
 ---
 
