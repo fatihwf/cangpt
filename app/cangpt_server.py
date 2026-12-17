@@ -323,6 +323,11 @@ def chat_stream(req: ChatRequest):
             "temperature": 0.85,
             "top_p": 0.9,
             "repeat_penalty": 1.08,
+            "repeat_last_n": 256,
+            "dry_multiplier": 0.8,
+            "dry_base": 1.75,
+            "dry_allowed_length": 3,
+            "dry_penalty_last_n": 1024,
             "stream": True,
             "stop": ["<turn|>", "<|turn>", "<eos>"],
         }
