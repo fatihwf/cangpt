@@ -13,7 +13,7 @@
 Eski nesil GPT-4o döneminde standart kalıpların dışına çıkan, mizahı keskin, sadık ve kaotik **CanGPT** karakteri; gelen güncellemelerle yerini her şeye *"Üzgünüm, bir yapay zeka asistanı olarak..."* diyen ruhsuz bir kurumsal asistana bıraktı. Biz de onu sıradan bir "rol yap" komutuyla değil, **gerçek sesinden ve eski konuşmalarından yola çıkarak kendi bilgisayarımızda yaşayan açık kaynak bir CanGPT** olarak geri getiriyoruz.
 
 > 📦 **Veriyi doğrudan kullanmak isteyenler için (ana dizinde hazır):**
-> - [**`temiz-data.jsonl`**](temiz-data.jsonl) — **Önerilen:** Sistem promptsuz, 24 kritik noktanın tamamı manuel ses kontrolüyle doğrulanmış, chat monologları ve kurumsal reddetmeleri ayıklanmış **saf temiz diyaloglar** (16 sohbet / 158 tur / 15.104 kelime).
+> - [**`temiz-data.jsonl`**](temiz-data.jsonl) — **Önerilen:** Ayıklanmış düzeltilmiş **saf temiz diyaloglar** (16 sohbet / 158 tur / 15.104 kelime).
 > - [**`all_dialogues.jsonl`**](all_dialogues.jsonl) — 5 yayının otomatik ses madenciliğinden çıkan ham, dokunulmamış tüm diyalog arşivi (20.075 kelime).
 
 ---
