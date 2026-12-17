@@ -5,10 +5,18 @@
 ![Voice](https://img.shields.io/badge/Ses_Motoru-Anka--Arbor_LoRA_Step_500_(24kHz)-purple)
 ![Mission](https://img.shields.io/badge/Görev-Kurumsal_Asistan_Sendromunu_Yenmek-red)
 
-> ## 🎬 Canlı Demo Videosu (Sesli Sohbet · 1080p · 4 dk)
-> **[▶️ CanGPT Canlı Demo Videosunu İzle / İndir (`demo.mp4`)](https://github.com/fatihwf/cangpt/releases/download/v1.0.3/demo.mp4)**
+> ## 🎬 Canlı Demo Videosu
+> 
+
+https://github.com/user-attachments/assets/967826cd-c643-4d7c-88d9-027ce9479e0f
+
+
 >
-> *CanGPT'nin yeni diriliş hikayesi açılışı, gerçek zamanlı sohbeti ve Arbor sesiyle yerel bilgisayarda canlı konuşma demosu (`v1.0.3` Release dosyaları arasında).*
+
+
+
+
+
 
 > ## ⬇️ CanGPT'yi İndir ve Başlat (Windows — Tek Tık Kutu Uygulama)
 > **[👉 CanGPT-Windows-v1.0.3.zip İndir (~61 MB)](https://github.com/fatihwf/cangpt/releases/latest)**
