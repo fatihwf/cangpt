@@ -148,7 +148,10 @@ class HybridMemoryStore:
         elif (PORTABLE_E5_DIR / "config.json").exists():
             self.embedder = SentenceTransformer(str(PORTABLE_E5_DIR), device="cpu", local_files_only=True)
         else:
-            self.embedder = SentenceTransformer(EMBED_MODEL, device="cpu")
+            try:
+                self.embedder = SentenceTransformer(EMBED_MODEL, device="cpu", local_files_only=True)
+            except Exception:
+                self.embedder = SentenceTransformer(EMBED_MODEL, device="cpu")
 
         # Üst katman: Tam Konu / Olay Kartları (seed lore + canlı arşivlenen sohbet özetleri)
         self.episodes: list[dict[str, str]] = []

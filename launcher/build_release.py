@@ -23,7 +23,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = PROJECT_ROOT / "dist"
 STAGE_DIR = DIST_ROOT / "CanGPT"
 BUILD_WORK = DIST_ROOT / "_pyinstaller_build"
-ZIP_OUT = DIST_ROOT / "CanGPT-Windows-v1.0.3.zip"
+ZIP_OUT = DIST_ROOT / "CanGPT-Windows-v1.0.4.zip"
 
 LORA_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "lora_step_0500"
 REF_WAV_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "merged_step_0500" / "arbor_ref_24k.wav"

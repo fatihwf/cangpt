@@ -314,10 +314,13 @@ class LauncherState:
         self.update(overall_pct=pct_end)
 
     def _run_cmd_logged(self, cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> None:
+        run_env = (env if env is not None else os.environ).copy()
+        run_env["PYTHONUTF8"] = "1"
+        run_env["PYTHONIOENCODING"] = "utf-8"
         proc = subprocess.Popen(
             cmd,
             cwd=str(cwd or self.app_root),
-            env=env,
+            env=run_env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -599,6 +602,10 @@ class LauncherState:
             raise FileNotFoundError(f"Python çalıştırıcısı bulunamadı: {py_exe}")
 
         env = os.environ.copy()
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+        env["HF_HUB_VERBOSITY"] = "error"
+        env["HF_HUB_DISABLE_TELEMETRY"] = "1"
         env["CANGPT_PORT"] = str(self.app_port)
         env["CANGPT_LLAMA_PORT"] = str(find_free_port(18089))
         if self.hf_cache_dir.exists():
@@ -745,6 +752,13 @@ def main() -> int:
             browser_exe = find_chromium_app_browser()
             if browser_exe:
                 profile_dir = app_root / "runtime" / "ui_profile"
+                # Yeni profilde Edge eklentilerinin (ör. AdBlock karşılama sekmesi) açılmasını önle
+                for ext_dir in (
+                    profile_dir / "Default" / "Extensions",
+                    profile_dir / "Default" / "Extension State",
+                ):
+                    if ext_dir.exists():
+                        shutil.rmtree(ext_dir, ignore_errors=True)
                 profile_dir.mkdir(parents=True, exist_ok=True)
                 t_open = time.time()
                 browser_proc = subprocess.Popen(
@@ -754,6 +768,10 @@ def main() -> int:
                         "--window-size=1180,840",
                         f"--user-data-dir={profile_dir}",
                         "--autoplay-policy=no-user-gesture-required",
+                        "--disable-extensions",
+                        "--disable-component-extensions-with-background-pages",
+                        "--disable-default-apps",
+                        "--disable-sync",
                         "--disable-features=msEdgeStartupBoost",
                         "--no-first-run",
                         "--no-default-browser-check",

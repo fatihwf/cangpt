@@ -27,6 +27,7 @@ anchors/
 output/
 dist/
 runtime/
+CanGPT_Baslat.bat
 linkler.txt
 data/memory/
 data/memory_test/
