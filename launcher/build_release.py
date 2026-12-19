@@ -23,7 +23,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = PROJECT_ROOT / "dist"
 STAGE_DIR = DIST_ROOT / "CanGPT"
 BUILD_WORK = DIST_ROOT / "_pyinstaller_build"
-ZIP_OUT = DIST_ROOT / "CanGPT-Windows-v1.0.4.zip"
+ZIP_OUT = DIST_ROOT / "CanGPT-Windows-v1.0.5.zip"
 
 LORA_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "lora_step_0500"
 REF_WAV_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "merged_step_0500" / "arbor_ref_24k.wav"
@@ -104,8 +104,9 @@ def assemble_stage(exe_path: Path) -> None:
     )
     (STAGE_DIR / "BENI_OKU.txt").write_text(readme_txt, encoding="utf-8")
 
-    # Güvenlik doğrulaması: kişisel hafıza veya .env kesinlikle yok!
+    # Güvenlik doğrulaması: kişisel hafıza, freewill veya .env kesinlikle yok!
     assert not (STAGE_DIR / "data" / "memory").exists(), "HATA: data/memory pakete sızdı!"
+    assert not (STAGE_DIR / "freewill").exists(), "HATA: freewill pakete sızdı!"
     assert not (STAGE_DIR / ".env").exists(), "HATA: .env pakete sızdı!"
 
 
