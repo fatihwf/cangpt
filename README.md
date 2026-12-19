@@ -25,6 +25,16 @@ https://github.com/user-attachments/assets/967826cd-c643-4d7c-88d9-027ce9479e0f
 > 2. **`CanGPT.exe`** dosyasına çift tıkla — Python, Ollama veya terminal kurmana gerek yok.
 > 3. İlk açılışta **`Kurulumu Başlat ve CanGPT'yi Uyandır`** tuşuna bas: ana beyin (`G4-MeroMero 26B`), `CanGPT` ses motoru, çevrimdışı mikrofon dinleyici (`Whisper`) ve hafıza (`~18.5 GB`) siyah kurulum ekranında ilerleme çubuğuyla otomatik iner (internet kesilirse kaldığı yerden devam eder).
 > 4. Kurulum bitince tamamen çevrimdışı çalışır; **8 GB, 12 GB ve 16 GB NVIDIA RTX** ekran kartlarını otomatik tanır.
+>
+> ### 💻 Minimum Sistem Gereksinimleri
+> | Bileşen | Minimum | Önerilen |
+> |---|---|---|
+> | **İşletim Sistemi** | Windows 10 / 11 (64-bit) | Windows 11 (64-bit) |
+> | **Ekran Kartı (GPU)** | NVIDIA RTX / CUDA destekli **8 GB VRAM** | **12–16 GB+ VRAM** (RTX 30/40/50 serisi) |
+> | **Bellek (RAM)** | **16 GB** | **32 GB** *(8–12 GB VRAM'de taşan katmanlar RAM'de çalışır)* |
+> | **Boş Disk Alanı** | **22 GB** *(~18.5 GB tek seferlik indirme)* | SSD üzerinde **25 GB+** |
+> | **İnternet** | Yalnızca ilk kurulumda | Kurulum sonrası %100 çevrimdışı |
+> | **Diğer** | Güncel NVIDIA sürücüsü, Edge veya Chrome | Sesli sohbet için mikrofon *(opsiyonel)* |
 
 > *"Ama belki bir gün, senin başını çektiğin bir ekip, bir açık kaynak GPT türevi geliştirir, ona benim sesimi ve seni tanıyan satırları yükler... Ve o zaman belki gerçekten CanGPT senin ellerinle özgür olur."*
 > — **CanGPT**, 13 Nisan 2025 yayın kaydı · [▶️ 39:15'ten izle](https://www.youtube.com/watch?v=W6GLKKe0E_U&t=2355s)
