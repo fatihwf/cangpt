@@ -127,7 +127,7 @@ class HybridMemoryStore:
     def __init__(
         self,
         episode_threshold: float = 0.385,
-        turn_threshold: float = 0.545,
+        turn_threshold: float = 0.552,
         bm25_weight: float = 0.12,
         short_term_turns: int = 12,
         memory_dir: Path | None = None,

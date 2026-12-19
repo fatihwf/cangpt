@@ -39,8 +39,8 @@ class CanGPTMemory:
         self,
         lore_path: Path = LORE_PATH,
         chat_path: Path = CLEAN_DATA_PATH,
-        lore_threshold: float = 0.400,
-        chat_threshold: float = 0.520,
+        lore_threshold: float = 0.450,
+        chat_threshold: float = 0.565,
     ) -> None:
         self.lore_threshold = lore_threshold
         self.chat_threshold = chat_threshold
