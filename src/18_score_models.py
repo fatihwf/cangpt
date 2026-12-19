@@ -17,10 +17,13 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import sys
 import torch
-from transformers import AutoModel, AutoTokenizer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT / "app") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "app"))
+from jina_embedder import JinaOnnxEmbedder  # noqa: E402
 GOLD_PATH = PROJECT_ROOT / "data" / "curated" / "sft_train_no_system.jsonl"
 DPO_COLD_PATH = PROJECT_ROOT / "data" / "training" / "dpo_cold.jsonl"
 EVAL_RUNS_DIR = PROJECT_ROOT / "reports" / "eval_runs"
@@ -30,7 +33,7 @@ STEERING_MD = PROJECT_ROOT / "reports" / "persona_steering_gemma4_12b.md"
 SCOREBOARD_MD = PROJECT_ROOT / "reports" / "cangpt_scoreboard.md"
 SCOREBOARD_JSON = PROJECT_ROOT / "reports" / "cangpt_scoreboard.json"
 
-EMBED_MODEL_ID = "intfloat/multilingual-e5-small"
+EMBED_MODEL_ID = "jinaai/jina-embeddings-v5-text-nano-retrieval"
 EMB_WEIGHT = 0.75
 BM25_WEIGHT = 0.25
 
@@ -102,32 +105,14 @@ class TurkishBM25:
         return sum(max(x, 0.0) for x in top) / max(len(top), 1)
 
 
-class E5Embedder:
+class JinaScoreEmbedder:
     def __init__(self, model_id: str = EMBED_MODEL_ID) -> None:
-        print(f"[EMBED] Yükleniyor (CPU): {model_id}", flush=True)
-        self.tok = AutoTokenizer.from_pretrained(model_id)
-        self.model = AutoModel.from_pretrained(model_id)
-        self.model.eval()
+        print(f"[EMBED] Yükleniyor (CPU ONNX INT8): {model_id}", flush=True)
+        self._emb = JinaOnnxEmbedder()
 
     def encode(self, texts: list[str], batch_size: int = 16) -> torch.Tensor:
-        all_embs: list[torch.Tensor] = []
-        prefixed = [f"passage: {t.strip()}" for t in texts]
-        with torch.inference_mode():
-            for i in range(0, len(prefixed), batch_size):
-                batch = prefixed[i : i + batch_size]
-                enc = self.tok(
-                    batch,
-                    padding=True,
-                    truncation=True,
-                    max_length=512,
-                    return_tensors="pt",
-                )
-                out = self.model(**enc)
-                mask = enc["attention_mask"].unsqueeze(-1).float()
-                pooled = (out.last_hidden_state * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
-                normed = torch.nn.functional.normalize(pooled, p=2, dim=-1)
-                all_embs.append(normed.cpu())
-        return torch.cat(all_embs, dim=0)
+        arr = self._emb.encode([f"Document: {t.strip()}" for t in texts], normalize_embeddings=True, batch_size=batch_size)
+        return torch.from_numpy(arr)
 
 
 def parse_markdown_bakeoff(md_path: Path) -> dict[str, list[str]]:
@@ -234,7 +219,7 @@ def main() -> int:
     gold_responses = load_gold_cangpt_responses()
     print(f"[KORPUS] Gerçek CanGPT referans sayısı: {len(gold_responses)} cevap", flush=True)
 
-    embedder = E5Embedder()
+    embedder = JinaScoreEmbedder()
     bm25 = TurkishBM25(gold_responses)
     gold_embs = embedder.encode(gold_responses)
     gold_centroid = torch.nn.functional.normalize(gold_embs.mean(dim=0), p=2, dim=0)
@@ -251,7 +236,7 @@ def main() -> int:
         loo_bm25s.append(bm25.topk_mean(r, k=5, exclude_idx=i))
     emb_ceil = sum(loo_embs) / len(loo_embs)
     bm25_ceil = sum(loo_bm25s) / len(loo_bm25s)
-    emb_floor = 0.72  # E5 multilingual modelinde ilgisiz/düz Türkçe metin taban çizgisi
+    emb_floor = 0.12  # Jina v5 Nano modelinde ilgisiz/düz Türkçe metin taban çizgisi
 
     print(f"[KALİBRASYON] Gerçek CanGPT LOO Tavanı -> raw_emb={emb_ceil:.4f} | raw_bm25={bm25_ceil:.3f}", flush=True)
 

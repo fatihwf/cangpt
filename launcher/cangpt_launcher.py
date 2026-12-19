@@ -8,7 +8,7 @@ Saf Python standart kütüphanesi ile yazılmıştır (PyInstaller ile ~9 MB Can
   3) G4-MeroMero-26B-A4B (IQ4_XS, 12.96 GB) ana beyin
   4) Resmi Anka-TTS + Vocos 24kHz + CanGPT Arbor LoRA Step 500 otomatik birleştirme
   5) faster-whisper-small (464 MB) çevrimdışı mikrofon dinleyici
-  6) multilingual-e5-small (470 MB) uzun süreli hibrit hafıza motoru
+  6) jina-embeddings-v5-text-nano-retrieval ONNX INT8 (252 MB) uzun süreli hibrit hafıza motoru
 bileşenlerini kesintide kaldığı yerden devam edecek şekilde (curl.exe -C -) indirip kurar ve
 doğrudan karanlık yağmurlu hikaye ekranı + sesli sohbeti açar.
 """
@@ -59,16 +59,10 @@ WHISPER_FILES = [
     ("model.bin", "https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin", 484_000_000),
 ]
 
-E5_FILES = [
-    ("config.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/config.json", 1_000),
-    ("modules.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/modules.json", 500),
-    ("sentence_bert_config.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/sentence_bert_config.json", 200),
-    ("sentencepiece.bpe.model", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/sentencepiece.bpe.model", 5_100_000),
-    ("special_tokens_map.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/special_tokens_map.json", 500),
-    ("tokenizer.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/tokenizer.json", 17_100_000),
-    ("tokenizer_config.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/tokenizer_config.json", 500),
-    ("1_Pooling/config.json", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/1_Pooling/config.json", 300),
-    ("model.safetensors", "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/model.safetensors", 471_000_000),
+JINA_FILES = [
+    ("model_quantized.onnx", "https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval/resolve/main/onnx/model_quantized.onnx", 100_000),
+    ("model_quantized.onnx_data", "https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval/resolve/main/onnx/model_quantized.onnx_data", 247_000_000),
+    ("tokenizer.json", "https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval/resolve/main/tokenizer.json", 17_200_000),
 ]
 
 CORE_PIP_PKGS = [
@@ -78,7 +72,9 @@ CORE_PIP_PKGS = [
     "numpy",
     "soundfile",
     "safetensors",
-    "sentence-transformers",
+    "onnxruntime",
+    "tokenizers",
+    "huggingface-hub",
     "faster-whisper",
     "vocos",
     "einops",
@@ -205,7 +201,7 @@ class LauncherState:
             {"id": "brain", "label": "CanGPT Ana Beyni (G4-MeroMero 26B)", "size": "12.96 GB", "state": "pending"},
             {"id": "voice", "label": "CanGPT Arbor Sesi (Anka-TTS + LoRA Birleşimi)", "size": "1.35 GB", "state": "pending"},
             {"id": "whisper", "label": "Çevrimdışı Mikrofon Kulağı (Whisper Small)", "size": "464 MB", "state": "pending"},
-            {"id": "memory", "label": "Uzun Süreli Hibrit Hafıza (E5 Small)", "size": "470 MB", "state": "pending"},
+            {"id": "memory", "label": "Uzun Süreli Hibrit Hafıza (Jina v5 Nano INT8)", "size": "252 MB", "state": "pending"},
         ]
 
     def is_installed(self) -> bool:
@@ -218,7 +214,8 @@ class LauncherState:
             and (self.models_dir / MERO_FILENAME).exists()
             and (self.models_dir / "anka_arbor_merged" / "model.safetensors").exists()
             and (self.models_dir / "whisper_small" / "model.bin").exists()
-            and (self.models_dir / "e5_small" / "model.safetensors").exists()
+            and (self.models_dir / "jina_v5_nano" / "model_quantized.onnx").exists()
+            and (self.models_dir / "jina_v5_nano" / "model_quantized.onnx_data").exists()
         )
 
     def snapshot(self) -> dict[str, Any]:
@@ -565,20 +562,23 @@ class LauncherState:
                 )
         self.set_step_state("whisper", "done")
 
-        # === ADIM 6 (96.5% -> 100%): Uzun Süreli Hibrit Hafıza (multilingual-e5-small) ===
+        # === ADIM 6 (96.5% -> 100%): Uzun Süreli Hibrit Hafıza (Jina v5 Nano ONNX INT8) ===
         self.set_step_state("memory", "active")
-        e5_dir = self.models_dir / "e5_small"
-        if not (e5_dir / "model.safetensors").exists():
-            total_e = sum(x[2] for x in E5_FILES)
+        jina_dir = self.models_dir / "jina_v5_nano"
+        if not (
+            (jina_dir / "model_quantized.onnx").exists()
+            and (jina_dir / "model_quantized.onnx_data").exists()
+        ):
+            total_j = sum(x[2] for x in JINA_FILES)
             acc = 0
-            for fname, url, exp in E5_FILES:
-                p0 = 96.5 + 3.5 * (acc / total_e)
+            for fname, url, exp in JINA_FILES:
+                p0 = 96.5 + 3.5 * (acc / total_j)
                 acc += exp
-                p1 = 96.5 + 3.5 * (acc / total_e)
+                p1 = 96.5 + 3.5 * (acc / total_j)
                 self._download_file(
-                    url, e5_dir / fname, exp, p0, p1,
-                    "Uzun Süreli Hafıza İndiriliyor (E5 Small)",
-                    "Eski sohbetleri ve CanGPT'nin tüm anılarını hatırlamasını sağlayan hibrit hafıza motoru indiriliyor...",
+                    url, jina_dir / fname, exp, p0, p1,
+                    "Uzun Süreli Hafıza İndiriliyor (Jina v5 Nano INT8)",
+                    "Eski sohbetleri ve CanGPT'nin tüm anılarını hatırlamasını sağlayan düşük RAM'li hibrit hafıza motoru indiriliyor...",
                 )
         self.set_step_state("memory", "done")
 

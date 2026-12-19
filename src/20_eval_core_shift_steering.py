@@ -25,19 +25,22 @@ import argparse
 import gc
 import json
 import re
+import sys
 import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import torch
-from sentence_transformers import SentenceTransformer
 from sklearn.decomposition import PCA
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import GroupKFold
 from unsloth import FastModel
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT / "app") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "app"))
+from jina_embedder import JinaOnnxEmbedder  # noqa: E402
 DATA_PATH = PROJECT_ROOT / "data" / "training" / "dpo_context.jsonl"
 SYSTEM_PROMPT_PATH = PROJECT_ROOT / "data" / "curated" / "system_prompt.md"
 EVAL_RUNS_DIR = PROJECT_ROOT / "reports" / "eval_runs"
@@ -229,9 +232,9 @@ def fit_runtime_shift_router(
     target_z: np.ndarray,
 ) -> tuple[Any, float]:
     """Gelen kullanıcı mesajından (sıfır cevap sızıntısı!) sürekli s(x) ∈ [-1, +1] yönlendiricisi."""
-    print("\n[KAYDIRMA YÖNLENDİRİCİSİ (CPU E5 + Ridge — Sadece Kullanıcı Mesajına Bakar)]", flush=True)
-    emb_model = SentenceTransformer("intfloat/multilingual-e5-small", device="cpu")
-    X = emb_model.encode(["query: " + t for t in user_texts], normalize_embeddings=True)
+    print("\n[KAYDIRMA YÖNLENDİRİCİSİ (CPU Jina v5 Nano + Ridge — Sadece Kullanıcı Mesajına Bakar)]", flush=True)
+    emb_model = JinaOnnxEmbedder()
+    X = emb_model.encode(["Query: " + t for t in user_texts], normalize_embeddings=True)
 
     # Leave-one-conversation-out çapraz doğrulama (gerçek genelleme ölçümü)
     gkf = GroupKFold(n_splits=min(5, len(set(convs))))
@@ -247,7 +250,7 @@ def fit_runtime_shift_router(
     train_std = float(np.std(reg_full.predict(X))) + 1e-8
 
     def predict_shift(prompt_text: str) -> float:
-        xq = emb_model.encode(["query: " + prompt_text], normalize_embeddings=True)
+        xq = emb_model.encode(["Query: " + prompt_text], normalize_embeddings=True)
         raw = float(reg_full.predict(xq)[0]) / (1.15 * train_std)
         return float(np.tanh(raw))
 

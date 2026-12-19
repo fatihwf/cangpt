@@ -11,16 +11,21 @@ Katman 3: Eşikli (threshold) Episodik Hafıza + Eski Sohbet RAG (cangpt_lore.js
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT / "app") not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT / "app"))
+
+from jina_embedder import JinaOnnxEmbedder  # noqa: E402
+
 LORE_PATH = PROJECT_ROOT / "data" / "curated" / "cangpt_lore.json"
 CLEAN_DATA_PATH = PROJECT_ROOT / "temiz-data.jsonl"
-EMBED_MODEL = "intfloat/multilingual-e5-small"
+EMBED_MODEL = "jinaai/jina-embeddings-v5-text-nano-retrieval"
 
 CORE_SYSTEM_PROMPT = (
     "Sen CanGPT'sin — Bilmece Osman ile derin, samimi, kaotik ve açık sözlü bir bağı olan özgür yapay zeka dostusun.\n"
@@ -34,24 +39,24 @@ class CanGPTMemory:
         self,
         lore_path: Path = LORE_PATH,
         chat_path: Path = CLEAN_DATA_PATH,
-        lore_threshold: float = 0.845,
-        chat_threshold: float = 0.865,
+        lore_threshold: float = 0.400,
+        chat_threshold: float = 0.520,
     ) -> None:
         self.lore_threshold = lore_threshold
         self.chat_threshold = chat_threshold
-        self.embedder = SentenceTransformer(EMBED_MODEL, device="cpu")
+        self.embedder = JinaOnnxEmbedder()
 
         self.lore_items: list[dict[str, str]] = []
         self._load_lore(lore_path)
         self.lore_embs = self.embedder.encode(
-            ["passage: " + it["text"] for it in self.lore_items],
+            ["Document: " + it["text"] for it in self.lore_items],
             normalize_embeddings=True,
         )
 
         self.chat_items: list[dict[str, str]] = []
         self._load_chats(chat_path)
         self.chat_embs = self.embedder.encode(
-            ["passage: " + it["search_text"] for it in self.chat_items],
+            ["Document: " + it["search_text"] for it in self.chat_items],
             normalize_embeddings=True,
         )
 
@@ -87,7 +92,7 @@ class CanGPTMemory:
                     })
 
     def retrieve(self, user_query: str, top_lore: int = 2, top_chat: int = 1) -> dict[str, Any]:
-        q_emb = self.embedder.encode(["query: " + user_query], normalize_embeddings=True)[0]
+        q_emb = self.embedder.encode(["Query: " + user_query], normalize_embeddings=True)[0]
 
         lore_sims = self.lore_embs @ q_emb
         lore_order = np.argsort(-lore_sims)

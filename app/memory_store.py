@@ -13,7 +13,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+
+try:
+    from .jina_embedder import JinaOnnxEmbedder
+except ImportError:
+    from jina_embedder import JinaOnnxEmbedder
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LORE_PATH = PROJECT_ROOT / "data" / "curated" / "cangpt_lore.json"
@@ -25,8 +29,8 @@ LIVE_EPISODES_PATH = MEMORY_DIR / "live_episodes.jsonl"
 LIVE_TURNS_PATH = MEMORY_DIR / "live_turns.jsonl"
 COMPASS_POOL_PATH = MEMORY_DIR / "compass_pool.jsonl"
 
-EMBED_MODEL = "intfloat/multilingual-e5-small"
-PORTABLE_E5_DIR = PROJECT_ROOT / "runtime" / "models" / "e5_small"
+EMBED_MODEL = "jinaai/jina-embeddings-v5-text-nano-retrieval"
+PORTABLE_JINA_DIR = PROJECT_ROOT / "runtime" / "models" / "jina_v5_nano"
 
 # RAG sorgu ve indeks temizliği (yalnızca arama için — LLM'e ham mesaj gider!)
 TR_LOWER_MAP = str.maketrans({"İ": "i", "I": "ı", "Ş": "ş", "Ğ": "ğ", "Ü": "ü", "Ö": "ö", "Ç": "ç"})
@@ -122,12 +126,12 @@ class HybridMemoryStore:
 
     def __init__(
         self,
-        episode_threshold: float = 0.770,
-        turn_threshold: float = 0.820,
+        episode_threshold: float = 0.385,
+        turn_threshold: float = 0.545,
         bm25_weight: float = 0.12,
         short_term_turns: int = 12,
         memory_dir: Path | None = None,
-        embedder: SentenceTransformer | None = None,
+        embedder: Any | None = None,
     ) -> None:
         self.episode_threshold = episode_threshold
         self.turn_threshold = turn_threshold
@@ -145,13 +149,10 @@ class HybridMemoryStore:
 
         if embedder is not None:
             self.embedder = embedder
-        elif (PORTABLE_E5_DIR / "config.json").exists():
-            self.embedder = SentenceTransformer(str(PORTABLE_E5_DIR), device="cpu", local_files_only=True)
+        elif (PORTABLE_JINA_DIR / "model_quantized.onnx").exists():
+            self.embedder = JinaOnnxEmbedder(model_dir=PORTABLE_JINA_DIR, local_files_only=True)
         else:
-            try:
-                self.embedder = SentenceTransformer(EMBED_MODEL, device="cpu", local_files_only=True)
-            except Exception:
-                self.embedder = SentenceTransformer(EMBED_MODEL, device="cpu")
+            self.embedder = JinaOnnxEmbedder(local_files_only=False)
 
         # Üst katman: Tam Konu / Olay Kartları (seed lore + canlı arşivlenen sohbet özetleri)
         self.episodes: list[dict[str, str]] = []
@@ -168,7 +169,7 @@ class HybridMemoryStore:
     def _encode_passages(self, texts: list[str]) -> np.ndarray | None:
         if not texts:
             return None
-        return self.embedder.encode(["passage: " + t for t in texts], normalize_embeddings=True)
+        return self.embedder.encode(["Document: " + t for t in texts], normalize_embeddings=True)
 
     def _load_all_indices(self) -> None:
         self.episodes.clear()
@@ -244,7 +245,7 @@ class HybridMemoryStore:
         if not clean_q:
             return {"episodes": [], "turns": []}
 
-        q_emb = self.embedder.encode(["query: " + clean_q], normalize_embeddings=True)[0]
+        q_emb = self.embedder.encode(["Query: " + clean_q], normalize_embeddings=True)[0]
         w_b = self.bm25_weight
         w_d = 1.0 - w_b
 
