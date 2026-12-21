@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""app/merge_arbor_lora.py — Resmi Anka-TTS taban modeli ile CanGPT Arbor LoRA Step 500 adaptörünü CPU'da birleştirir.
+"""app/merge_arbor_lora.py — Resmi Anka-TTS taban modeli ile CanGPT Arbor LoRA Step 750 adaptörünü CPU'da birleştirir.
 
 Kullanım:
     python app/merge_arbor_lora.py --base-dir <anka_base> --lora-dir <assets/arbor_lora> --out-dir <merged_out>

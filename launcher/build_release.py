@@ -8,7 +8,7 @@
 İçerik kontrolü:
     - Kişisel hafıza (data/memory/) ASLA dahil edilmez!
     - .env veya kişisel dosya yolları ASLA dahil edilmez!
-    - Yalnızca uygulama kodu, hikaye, kontrol vektörü (0.3 MB) ve Arbor LoRA Step 500 adaptörü (58 MB) paketlenir.
+    - Yalnızca uygulama kodu, hikaye, kontrol vektörü (0.3 MB) ve Arbor LoRA Step 750 adaptörü (58 MB) paketlenir.
 """
 
 from __future__ import annotations
@@ -23,10 +23,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DIST_ROOT = PROJECT_ROOT / "dist"
 STAGE_DIR = DIST_ROOT / "CanGPT"
 BUILD_WORK = DIST_ROOT / "_pyinstaller_build"
-ZIP_OUT = DIST_ROOT / "CanGPT-Windows-v1.0.7.zip"
+ZIP_OUT = DIST_ROOT / "CanGPT-Windows-v1.0.8.zip"
 
-LORA_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "lora_step_0500"
-REF_WAV_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "merged_step_0500" / "arbor_ref_24k.wav"
+LORA_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "lora_step_0750"
+REF_WAV_SRC = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "merged_step_0750" / "arbor_ref_24k.wav"
 CVEC_SRC = PROJECT_ROOT / "vectors" / "meromero_soguk_zirve_mean.gguf"
 
 
@@ -82,7 +82,7 @@ def assemble_stage(exe_path: Path) -> None:
     vec_dst.mkdir(parents=True, exist_ok=True)
     shutil.copy2(CVEC_SRC, vec_dst / CVEC_SRC.name)
 
-    # 5. CanGPT Arbor LoRA Step 500 + Temiz 24kHz Referans Klip (~58.2 MB)
+    # 5. CanGPT Arbor LoRA Step 750 + Temiz 24kHz Referans Klip (~58.2 MB)
     lora_dst = STAGE_DIR / "assets" / "arbor_lora"
     lora_dst.mkdir(parents=True, exist_ok=True)
     for fname in ("adapter_config.json", "adapter_model.safetensors"):

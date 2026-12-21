@@ -2,7 +2,7 @@
 """app/voice_engine.py — CanGPT Canlı Ses Motoru (0-VRAM STT + Anka-Arbor LoRA TTS).
 
 - STT (Mikrofon -> Metin): faster-whisper (CPU int8, 0 MB VRAM) + ffmpeg ses dönüştürme
-- TTS (Metin -> CanGPT Arbor Sesi): Anka-TTS + CanGPT-Arbor LoRA Step 500 (~738 MB sabit / ~2.09 GB pik VRAM,
+- TTS (Metin -> CanGPT Arbor Sesi): Anka-TTS + CanGPT-Arbor LoRA Step 750 (~738 MB sabit / ~2.09 GB pik VRAM,
   12 GB ve 16 GB kartlarda G4-MeroMero ile aynı anda taşmasız çalışır!)
 """
 
@@ -23,7 +23,7 @@ import soundfile as sf
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PORTABLE_ANKA_DIR = PROJECT_ROOT / "runtime" / "models" / "anka_arbor_merged"
-DEFAULT_ANKA_LORA_DIR = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "merged_step_0500"
+DEFAULT_ANKA_LORA_DIR = PROJECT_ROOT / "training_outputs" / "anka_lora" / "runs" / "merged_step_0750"
 FALLBACK_ANKA_DIR = PROJECT_ROOT / "training_outputs" / "neural_tts" / "anka_tr"
 PORTABLE_WHISPER_DIR = PROJECT_ROOT / "runtime" / "models" / "whisper_small"
 DEV_WHISPER_DIR = PROJECT_ROOT / "training_outputs" / "whisper_small"
@@ -113,7 +113,7 @@ class CanGptVoiceEngine:
 
     def tts_label(self) -> str:
         name = str(self.model_dir)
-        tag = "Anka-Arbor LoRA Step 500" if ("merged_step_" in name or "anka_arbor_merged" in name) else "Anka-TTS Base"
+        tag = "Anka-Arbor LoRA Step 750" if ("merged_step_" in name or "anka_arbor_merged" in name) else "Anka-TTS Base"
         return f"{tag} ({self.tts_device}, ~2.0 GB pik VRAM)"
 
     def _ensure_whisper(self) -> Any:
@@ -205,7 +205,7 @@ class CanGptVoiceEngine:
         nfe_step: int = 28,
         sentence_pause: float = 0.35,
     ) -> bytes:
-        """Verilen Türkçe cümleyi Anka-Arbor LoRA Step 500 (Tek Akış) ile 24kHz WAV baytlarına çevirir."""
+        """Verilen Türkçe cümleyi Anka-Arbor LoRA Step 750 (Tek Akış) ile 24kHz WAV baytlarına çevirir."""
         clean = clean_text_for_tts(text)
         if not clean:
             return b""

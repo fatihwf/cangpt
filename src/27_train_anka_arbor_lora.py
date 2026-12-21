@@ -306,12 +306,13 @@ def main() -> int:
         weight_decay=0.01,
     )
 
-    warmup_steps = min(40, max(10, args.max_steps // 10))
+    total_new_steps = max(1, args.max_steps - args.start_step)
+    warmup_steps = min(40, max(10, total_new_steps // 10))
 
     def lr_lambda(step_idx: int) -> float:
         if step_idx < warmup_steps:
             return float(step_idx + 1) / float(warmup_steps)
-        progress = (step_idx - warmup_steps) / max(1, args.max_steps - warmup_steps)
+        progress = (step_idx - warmup_steps) / max(1, total_new_steps - warmup_steps)
         return max(0.1, 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress))))
 
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)

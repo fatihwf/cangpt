@@ -6,7 +6,7 @@ Saf Python standart kütüphanesi ile yazılmıştır (PyInstaller ile ~9 MB Can
   1) Taşınabilir Python 3.11 + PyTorch CUDA (cu128) + gerekli paketler (uv ile, sisteme bulaşmaz)
   2) llama.cpp CUDA b13435 + cudart ekran kartı motoru
   3) G4-MeroMero-26B-A4B (IQ4_XS, 12.96 GB) ana beyin
-  4) Resmi Anka-TTS + Vocos 24kHz + CanGPT Arbor LoRA Step 500 otomatik birleştirme
+  4) Resmi Anka-TTS + Vocos 24kHz + CanGPT Arbor LoRA Step 750 otomatik birleştirme
   5) faster-whisper-small (464 MB) çevrimdışı mikrofon dinleyici
   6) jina-embeddings-v5-text-nano-retrieval ONNX INT8 (252 MB) uzun süreli hibrit hafıza motoru
 bileşenlerini kesintide kaldığı yerden devam edecek şekilde (curl.exe -C -) indirip kurar ve
@@ -498,7 +498,7 @@ class LauncherState:
         )
         self.set_step_state("brain", "done")
 
-        # === ADIM 4 (84% -> 93%): Anka-TTS Base + Vocos 24kHz + Arbor LoRA Step 500 Birleştirme ===
+        # === ADIM 4 (84% -> 93%): Anka-TTS Base + Vocos 24kHz + Arbor LoRA Step 750 Birleştirme ===
         self.set_step_state("voice", "active")
         merged_dir = self.models_dir / "anka_arbor_merged"
         if not (merged_dir / "model.safetensors").exists():
@@ -513,7 +513,7 @@ class LauncherState:
                 )
             self.update(
                 stage_title="CanGPT Arbor Sesi Birleştiriliyor",
-                stage_desc="Resmi Anka-TTS tabanı ile CanGPT'ye özel eğitilmiş Arbor LoRA Step 500 ağırlıkları birleştiriliyor...",
+                stage_desc="Resmi Anka-TTS tabanı ile CanGPT'ye özel eğitilmiş Arbor LoRA Step 750 ağırlıkları birleştiriliyor...",
                 overall_pct=91.0,
                 indeterminate=True,
                 detail="Ses katmanları birleştiriliyor (~5 sn)...",
