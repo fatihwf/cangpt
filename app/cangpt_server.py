@@ -94,13 +94,13 @@ def detect_gpu_llama_profile(reserve_tts_vram: bool = True) -> tuple[int, int, s
             return 25, 4096, f"16GB+ Sesli Mod ({total_mib} MiB | ngl=25, ctx=4096 + 2.1GB TTS payı)"
         if total_mib >= 11000:
             return 18, 4096, f"12GB Sesli Mod ({total_mib} MiB | ngl=18, ctx=4096 + 2.1GB TTS payı)"
-        return 10, 4096, f"8GB Sesli Mod ({total_mib} MiB | ngl=10, ctx=4096 + 2.1GB TTS payı)"
+        return 6, 4096, f"8GB Sesli Mod ({total_mib} MiB | ngl=6, ctx=4096 + 2.1GB TTS payı)"
 
     if total_mib >= 15500:
         return 99, 8192, f"16GB+ Yalnız Metin ({total_mib} MiB | ngl=99, ctx=8192)"
     if total_mib >= 11000:
         return 24, 4096, f"12GB Yalnız Metin ({total_mib} MiB | ngl=24, ctx=4096)"
-    return 15, 4096, f"8GB Yalnız Metin ({total_mib} MiB | ngl=15, ctx=4096)"
+    return 10, 4096, f"8GB Yalnız Metin ({total_mib} MiB | ngl=10, ctx=4096)"
 
 
 def resolve_active_cvec() -> tuple[Path, str]:
